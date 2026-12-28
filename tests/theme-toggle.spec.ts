@@ -18,17 +18,29 @@ test.describe("Theme toggle", () => {
     const restingBackground = await toggle.evaluate(
       (element) => getComputedStyle(element).backgroundColor,
     );
+    const expectHighlight = () =>
+      expect
+        .poll(() =>
+          toggle.evaluate((element) => getComputedStyle(element).backgroundColor),
+        )
+        .not.toBe(restingBackground);
+
+    // Tailwind scopes hover styles to devices with a hover-capable pointer.
+    const supportsHover = await page.evaluate(
+      () => window.matchMedia("(hover: hover)").matches,
+    );
     await toggle.hover();
-    await expect
-      .poll(() =>
-        toggle.evaluate((element) => getComputedStyle(element).backgroundColor),
-      )
-      .not.toBe(restingBackground);
+    if (supportsHover) {
+      await expectHighlight();
+    } else {
+      await expect(toggle).toHaveCSS("background-color", restingBackground);
+    }
     await page.mouse.move(0, 0);
     await expect(toggle).toHaveCSS("background-color", restingBackground);
 
     await page.keyboard.press("Tab");
     await expect(toggle).toBeFocused();
+    await expectHighlight();
     expect(
       await toggle.evaluate((element) => {
         const style = getComputedStyle(element);
