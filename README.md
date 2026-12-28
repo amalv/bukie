@@ -89,6 +89,7 @@ specs, design and tasks. Commit the plan before implementation, then follow
 changes, get approval on the issue and update its criteria first.
 
 The [publication date example](https://github.com/amalv/bukie/issues/145) covers two cases from #136.
+To reproduce the pull request coverage check locally, run the full suite.
 Run the clone once in a checkout with a free sibling directory. Keep the
 checker revision aligned with the preset in [the config](openspec/config.yaml).
 
@@ -97,16 +98,23 @@ bun run check:specs
 git clone https://github.com/amalv/engineering-harness.git ../engineering-harness
 git -C ../engineering-harness checkout --detach 7223689c6638340a12c1f3cdcda90740e0505ec2
 bun run playwright install chromium --only-shell
-PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/acceptance.json bun run test:playwright --grep '@BUK-145-AC0[12]' --reporter=list,json --forbid-only
+PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/acceptance.json bun run test:playwright --reporter=list,html,json --forbid-only
 node ../engineering-harness/scripts/acceptance.ts test-results/acceptance.json
 ```
 
 The example uses a POSIX shell. In PowerShell, set
 `$env:PLAYWRIGHT_JSON_OUTPUT_NAME = "test-results/acceptance.json"` separately before running
 `bun run test:playwright` with the same flags. The browser runner uses isolated
-SQLite. Keep the report out of Git. Remove the grep filter for a full run as
-more scenarios are added. The checker expects a passing test for every active
-criterion. Review the assertions as well as the tags.
+SQLite. Keep the reports out of Git.
+
+The [Playwright workflow](.github/workflows/playwright.yml) also runs for
+OpenSpec-only edits. It validates the scenario format before the build and
+lists each active criterion in the Actions summary. A tagged test must pass
+as expected in at least one browser. Skipped tests and expected failures
+cannot supply coverage. The complete browser suite must also pass.
+Check the HTML report for failures and review the assertions behind the tags.
+When upgrading the harness, update both the workflow and preset revisions
+and the checkout command above.
 
 Include each ID, Given, When, Then and result in the PR. After human approval
 and merge, archive the change on a follow-up branch with
