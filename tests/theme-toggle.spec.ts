@@ -14,8 +14,33 @@ test.describe("Theme toggle", () => {
     await expect(toggle).toHaveCSS("cursor", "pointer");
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
 
+    // Hover and keyboard focus use the same highlight. Check each independently.
+    const restingBackground = await toggle.evaluate(
+      (element) => getComputedStyle(element).backgroundColor,
+    );
+    const expectHighlight = () =>
+      expect
+        .poll(() =>
+          toggle.evaluate((element) => getComputedStyle(element).backgroundColor),
+        )
+        .not.toBe(restingBackground);
+
+    // Tailwind scopes hover styles to devices with a hover-capable pointer.
+    const supportsHover = await page.evaluate(
+      () => window.matchMedia("(hover: hover)").matches,
+    );
+    await toggle.hover();
+    if (supportsHover) {
+      await expectHighlight();
+    } else {
+      await expect(toggle).toHaveCSS("background-color", restingBackground);
+    }
+    await page.mouse.move(0, 0);
+    await expect(toggle).toHaveCSS("background-color", restingBackground);
+
     await page.keyboard.press("Tab");
     await expect(toggle).toBeFocused();
+    await expectHighlight();
     expect(
       await toggle.evaluate((element) => {
         const style = getComputedStyle(element);
@@ -32,16 +57,6 @@ test.describe("Theme toggle", () => {
       style: "solid",
       width: 2,
     });
-
-    const restingBackground = await toggle.evaluate(
-      (element) => getComputedStyle(element).backgroundColor,
-    );
-    await toggle.hover();
-    await expect
-      .poll(() =>
-        toggle.evaluate((element) => getComputedStyle(element).backgroundColor),
-      )
-      .not.toBe(restingBackground);
 
     const persistenceRequests: string[] = [];
     page.on("request", (request) => {
