@@ -3,7 +3,8 @@ import { rmSync } from "node:fs";
 import path from "node:path";
 
 const port = "3011";
-const baseURL = `http://127.0.0.1:${port}`;
+const hostname = "127.0.0.1";
+const baseURL = `http://${hostname}:${port}`;
 const workspaceRoot = path.resolve(".");
 const testDistDir = path.resolve(".next-playwright");
 if (path.dirname(testDistDir) !== workspaceRoot) {
@@ -33,7 +34,7 @@ const build = spawnSync(process.execPath, [nextBin, "build"], {
 });
 if (build.status !== 0) process.exit(build.status ?? 1);
 
-const server = spawn(process.execPath, [nextBin, "start"], {
+const server = spawn(process.execPath, [nextBin, "start", "--hostname", hostname], {
   env: runtimeEnv,
   stdio: "inherit",
 });

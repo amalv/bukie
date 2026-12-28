@@ -68,7 +68,7 @@ test.describe("Book item page", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
-  test("server renders reader-facing book content and structured data", async ({
+  test("Dune shows only the edition date", { tag: "@BUK-145-AC02" }, async ({
     baseURL,
     page,
     request,
@@ -97,7 +97,13 @@ test.describe("Book item page", () => {
       "About the book",
       "Book details",
     ]);
-    await expect(page.getByText("1965", { exact: true })).toBeVisible();
+    const details = page.getByRole("region", { name: "Book details" });
+    const publication = details.locator("dl > div").filter({
+      has: page.getByText("Published", { exact: true }),
+    });
+    await expect(publication.locator("dd")).toHaveText("1965");
+    await expect(publication).toBeVisible();
+    await expect(page.getByText(/^First published/i)).toHaveCount(0);
     await expect(page.getByText("ISBN-13", { exact: true })).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Science Fiction" }),
@@ -117,10 +123,14 @@ test.describe("Book item page", () => {
       author: ["Frank Herbert"],
       genre: ["Science Fiction"],
     });
+    expect(jsonLd).not.toHaveProperty("datePublished");
+    expect(jsonLd.workExample).toContainEqual(
+      expect.objectContaining({ datePublished: "1965" }),
+    );
     expect(JSON.stringify(jsonLd)).not.toMatch(/rating|popularity|trending/i);
   });
 
-  test("partial records recover without empty metadata groups or invented facts", async ({
+  test("Moby-Dick shows only the work date", { tag: "@BUK-145-AC01" }, async ({
     baseURL,
     page,
   }) => {
@@ -130,6 +140,20 @@ test.describe("Book item page", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Moby-Dick" }),
     ).toBeVisible();
+    await expect(
+      page.locator("article header").getByText("First published 1851", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(page.getByText("Published", { exact: true })).toHaveCount(0);
+    const jsonLd = JSON.parse(
+      (await page.locator('script[type="application/ld+json"]').textContent()) ??
+        "",
+    );
+    expect(jsonLd.datePublished).toBe("1851");
+    for (const edition of jsonLd.workExample ?? []) {
+      expect(edition).not.toHaveProperty("datePublished");
+    }
     await expect(
       page.getByRole("heading", { name: "About the book" }),
     ).toHaveCount(0);
