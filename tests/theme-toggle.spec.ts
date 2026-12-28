@@ -14,6 +14,19 @@ test.describe("Theme toggle", () => {
     await expect(toggle).toHaveCSS("cursor", "pointer");
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
 
+    // Hover and keyboard focus use the same highlight. Check each independently.
+    const restingBackground = await toggle.evaluate(
+      (element) => getComputedStyle(element).backgroundColor,
+    );
+    await toggle.hover();
+    await expect
+      .poll(() =>
+        toggle.evaluate((element) => getComputedStyle(element).backgroundColor),
+      )
+      .not.toBe(restingBackground);
+    await page.mouse.move(0, 0);
+    await expect(toggle).toHaveCSS("background-color", restingBackground);
+
     await page.keyboard.press("Tab");
     await expect(toggle).toBeFocused();
     expect(
@@ -32,16 +45,6 @@ test.describe("Theme toggle", () => {
       style: "solid",
       width: 2,
     });
-
-    const restingBackground = await toggle.evaluate(
-      (element) => getComputedStyle(element).backgroundColor,
-    );
-    await toggle.hover();
-    await expect
-      .poll(() =>
-        toggle.evaluate((element) => getComputedStyle(element).backgroundColor),
-      )
-      .not.toBe(restingBackground);
 
     const persistenceRequests: string[] = [];
     page.on("request", (request) => {
