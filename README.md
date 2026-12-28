@@ -67,6 +67,52 @@ See [ROADMAP.md](./ROADMAP.md) for planned milestones and upcoming features.
 
 See the full testing guide in [docs/testing.md](./docs/testing.md), covering unit tests, Storybook tests, Playwright E2E, and CI integration.
 
+## Plan a change with OpenSpec
+
+Start with the user outcome and a single Given, When and Then per criterion in
+the GitHub issue. Keep IDs stable, for example `BUK-145-AC01`. Once product
+moves the ticket to In Progress, create a branch from current main. From the
+repository root, install dependencies and inspect the existing specifications.
+The first run needs Git access to the pinned engineering preset.
+
+```sh
+bun install --frozen-lockfile
+bun run openspec list --specs
+bun run openspec list
+```
+
+For a new change, run `bun run openspec new change <name>`. Follow
+`bun run openspec status --change <name>` and
+`bun run openspec instructions <artifact> --change <name>` for the proposal,
+specs, design and tasks. Commit the plan before implementation, then follow
+`bun run openspec instructions apply --change <name>`. If a business rule
+changes, get approval on the issue and update its criteria first.
+
+The [publication date example](https://github.com/amalv/bukie/issues/145) covers two cases from #136.
+Run the clone once in a checkout with a free sibling directory. Keep the
+checker revision aligned with the preset in [the config](openspec/config.yaml).
+
+```sh
+bun run check:specs
+git clone https://github.com/amalv/engineering-harness.git ../engineering-harness
+git -C ../engineering-harness checkout --detach 7223689c6638340a12c1f3cdcda90740e0505ec2
+bun run playwright install chromium --only-shell
+PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/acceptance.json bun run test:playwright --grep '@BUK-145-AC0[12]' --reporter=list,json --forbid-only
+node ../engineering-harness/scripts/acceptance.ts test-results/acceptance.json
+```
+
+The example uses a POSIX shell. In PowerShell, set
+`$env:PLAYWRIGHT_JSON_OUTPUT_NAME = "test-results/acceptance.json"` separately before running
+`bun run test:playwright` with the same flags. The browser runner uses isolated
+SQLite. Keep the report out of Git. Remove the grep filter for a full run as
+more scenarios are added. The checker expects a passing test for every active
+criterion. Review the assertions as well as the tags.
+
+Include each ID, Given, When, Then and result in the PR. After human approval
+and merge, archive the change on a follow-up branch with
+`bun run openspec archive <name> --yes`. Review the updated specs and rerun
+`bun run check:specs` before submitting that branch.
+
 ## Database
 
 ### Build-time initialization (Preview/Production)

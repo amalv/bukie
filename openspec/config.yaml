@@ -1,0 +1,8 @@
+presets:
+  - repo: https://github.com/amalv/engineering-harness.git
+    sha: 7223689c6638340a12c1f3cdcda90740e0505ec2
+    use: [engineering]
+context: |
+  Bukie is a book discovery app built with Next.js, TypeScript and Bun.
+  Use BUK issue IDs. Keep work facts separate from edition facts.
+  Test with the isolated SQLite catalog through bun run test:playwright.
