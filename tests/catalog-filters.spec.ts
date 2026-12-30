@@ -142,3 +142,18 @@ test.describe("URL-driven catalog filters", () => {
     await expectDefaultControls(page);
   });
 });
+
+test("publication periods exclude disputed paperback years", { tag: "@BUK-150-AC04" }, async ({ page, request }) => {
+  for (const title of ["Dune", "Foundation"]) {
+    const query = `q=${title}&period=1950-1999&sort=publication`;
+    await page.goto(`/?${query}`);
+    await expect(page.getByLabel("Publication period")).toHaveValue("1950-1999");
+    await expect(page.getByText("0 of 0 books shown")).toBeVisible();
+    const filtered = await request.get(`/api/books/page?${query}`);
+    expect(await filtered.json()).toMatchObject({ items: [], total: 0 });
+    const unfiltered = await request.get(`/api/books/page?q=${title}&sort=publication`);
+    const result = await unfiltered.json();
+    expect(result.items[0].title).toBe(title);
+    expect(result.items[0].preferredEdition).not.toHaveProperty("publication");
+  }
+});

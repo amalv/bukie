@@ -164,20 +164,46 @@ export type CatalogRepository = {
   getWorkDetail(id: string): Promise<WorkDetail | undefined>;
 };
 
-const WORK_COLUMNS = `
-  select
-    w.id as "id",
-    w.preferred_title as "title",
-    w.sort_title as "sortTitle",
-    w.description as "description",
-    w.first_publication_date as "firstPublicationDate",
-    w.first_publication_precision as "firstPublicationPrecision",
-    w.preferred_edition_id as "preferredEditionId",
-    preferred.publication_sort_date as "publicationSortDate",
-    preferred.cataloged_at as "catalogedAt"
-  from works w
-  left join editions preferred on preferred.id = w.preferred_edition_id
-`;
+// #150. Limit the evidence check to the disputed ISBNs. The same set masks
+// the displayed value and the sort key before any period, cursor or limit.
+function unconfirmedPaperbacks(dialect: CatalogQueryExecutor["dialect"]) {
+  const allowsField = (key: "fieldPermission" | "textPermission") => {
+    const fields = `s.metadata_policy -> '${key}' -> 'allowedFields'`;
+    return dialect === "postgres"
+      ? `(${fields}) @> '["edition.publication_date"]'::jsonb`
+      : `exists (select 1 from json_each(${fields}) where value = 'edition.publication_date')`;
+  };
+  return `
+    select i.edition_id
+    from edition_identifiers i
+    join editions ed on ed.id = i.edition_id
+    where i.scheme = 'isbn13' and i.value_normalized in ('9780441172719', '9780553293357')
+      and not exists (
+        select 1
+        from field_resolution_heads h
+        join field_resolutions r on r.id = h.resolution_id
+        join field_observations o on o.id = r.selected_observation_id
+        join source_records sr on sr.id = o.source_record_id
+        join metadata_sources s on s.id = sr.source_id
+        join source_record_links sl on sl.source_record_id = sr.id
+          and sl.entity_type = h.entity_type and sl.entity_id = h.entity_id
+        where h.entity_type = 'edition' and h.entity_id = ed.id
+          and h.field_key = 'edition.publication_date' and r.state = 'present'
+          and o.entity_type = h.entity_type and o.entity_id = ed.id and o.field_key = h.field_key
+          and o.provenance_kind = 'curated' and o.state = 'active'
+          and length(trim(o.actor_ref)) > 0 and length(trim(o.reason)) > 0
+          and o.value_json ->> 'date' = ed.publication_date
+          and o.value_json ->> 'precision' = ed.publication_precision
+          and sr.state = 'active' and sl.state = 'active' and s.approval_state = 'approved'
+          and cast(s.metadata_policy -> 'display' as text) = 'true'
+          and coalesce(cast(s.metadata_policy -> 'proposedEvidenceOnly' as text), 'false') = 'false'
+          and (
+            (s.metadata_policy -> 'fieldPermission' is null and s.metadata_policy -> 'textPermission' is null)
+            or ${allowsField("fieldPermission")} or ${allowsField("textPermission")}
+          )
+      )
+  `;
+}
 
 function optional<T>(value: T | null): T | undefined {
   return value === null ? undefined : value;
@@ -215,6 +241,26 @@ export function isDetailFieldDisplayEligible(
 export function createCatalogRepository(
   executor: CatalogQueryExecutor,
 ): CatalogRepository {
+  const unconfirmed = unconfirmedPaperbacks(executor.dialect);
+  const workColumns = `
+    select
+      w.id as "id",
+      w.preferred_title as "title",
+      w.sort_title as "sortTitle",
+      w.description as "description",
+      w.first_publication_date as "firstPublicationDate",
+      w.first_publication_precision as "firstPublicationPrecision",
+      w.preferred_edition_id as "preferredEditionId",
+      preferred.publication_sort_date as "publicationSortDate",
+      preferred.cataloged_at as "catalogedAt"
+    from works w
+    left join (
+      select id, cataloged_at,
+        case when id not in (${unconfirmed}) then publication_sort_date end as publication_sort_date
+      from editions
+    ) preferred on preferred.id = w.preferred_edition_id
+  `;
+
   const placeholder = (position: number) =>
     executor.dialect === "sqlite" ? "?" : `$${position}`;
 
@@ -326,10 +372,8 @@ export function createCatalogRepository(
             preferred.cataloged_at is null and w.id > ${idPlaceholder}
           )`);
         } else {
-          const cursorValue =
-            executor.dialect === "postgres"
-              ? new Date(params.cursor.catalogedAt)
-              : params.cursor.catalogedAt;
+          // Both schemas store cataloged_at as epoch milliseconds.
+          const cursorValue = params.cursor.catalogedAt;
           const lesserAddedPlaceholder = placeholder(values.length + 1);
           values.push(cursorValue);
           const equalAddedPlaceholder = placeholder(values.length + 1);
@@ -369,7 +413,7 @@ export function createCatalogRepository(
       }
     }
 
-    let statement = WORK_COLUMNS;
+    let statement = workColumns;
     if (conditions.length > 0) {
       statement += ` where ${conditions.join(" and ")}`;
     }
@@ -394,7 +438,10 @@ export function createCatalogRepository(
     return rows.length;
   }
 
-  async function loadEditionRowsByIds(ids: string[]): Promise<EditionRow[]> {
+  function loadEditionRows(
+    ids: string[],
+    column: "id" | "work_id",
+  ): Promise<EditionRow[]> {
     return queryInChunks<EditionRow>(
       ids,
       (values) => `
@@ -404,35 +451,12 @@ export function createCatalogRepository(
           e.title as "title",
           e.subtitle as "subtitle",
           e.format as "format",
-          e.publication_date as "publicationDate",
+          case when e.id not in (${unconfirmed}) then e.publication_date end as "publicationDate",
           e.publication_precision as "publicationPrecision",
           e.pages as "pages",
           e.cataloged_at as "catalogedAt"
         from editions e
-        where e.id in (${values})
-        order by e.work_id asc, e.cataloged_at desc, e.id asc
-      `,
-    );
-  }
-
-  async function loadEditionRowsByWorkIds(
-    workIds: string[],
-  ): Promise<EditionRow[]> {
-    return queryInChunks<EditionRow>(
-      workIds,
-      (values) => `
-        select
-          e.id as "id",
-          e.work_id as "workId",
-          e.title as "title",
-          e.subtitle as "subtitle",
-          e.format as "format",
-          e.publication_date as "publicationDate",
-          e.publication_precision as "publicationPrecision",
-          e.pages as "pages",
-          e.cataloged_at as "catalogedAt"
-        from editions e
-        where e.work_id in (${values})
+        where e.${column} in (${values})
         order by e.work_id asc, e.cataloged_at desc, e.id asc
       `,
     );
@@ -648,8 +672,8 @@ export function createCatalogRepository(
         `,
         ),
         options.includeAllEditions
-          ? loadEditionRowsByWorkIds(workIds)
-          : loadEditionRowsByIds(preferredEditionIds),
+          ? loadEditionRows(workIds, "work_id")
+          : loadEditionRows(preferredEditionIds, "id"),
         queryInChunks<WorkCoverRow>(
           workIds,
           (values) => `
@@ -982,7 +1006,7 @@ export function createCatalogRepository(
     async listNewArrivals(limit = 24) {
       const pageSize = boundedLimit(limit);
       const rows = await executor.query<WorkRow>(
-        `${WORK_COLUMNS}
+        `${workColumns}
           where w.preferred_edition_id is not null
           order by preferred.cataloged_at desc, w.id asc
           limit ${placeholder(1)}
@@ -994,7 +1018,7 @@ export function createCatalogRepository(
 
     async getWorkDetail(id) {
       const rows = await executor.query<WorkRow>(
-        `${WORK_COLUMNS} where w.id = ${placeholder(1)} limit 1`,
+        `${workColumns} where w.id = ${placeholder(1)} limit 1`,
         [id],
       );
       const projected = (await projectWorks(rows, {

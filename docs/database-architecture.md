@@ -38,6 +38,14 @@ slug. `period` applies one of the documented inclusive/exclusive ranges to the
 preferred edition's `publication_sort_date`; works without publication metadata
 remain visible unless a period is selected.
 
+[Issue #150](https://github.com/amalv/bukie/issues/150) flags ISBNs
+9780441172719 and 9780553293357. For these paperbacks the catalog reader
+treats the edition date and sort key as absent until the current resolution
+selects active, displayable curated evidence with a reviewer and reason.
+The selected observation must match the projected date and precision.
+This rule runs before period selection, ordering and pagination. It leaves
+the legacy import graph and work first-publication facts unchanged.
+
 The supported deterministic sorts are:
 
 - `title` (default): `(works.sort_title asc, works.id asc)`;
