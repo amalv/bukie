@@ -15,7 +15,7 @@
 
 ## 4. Compact shelves and view controls
 
-- [ ] 4.1 Demonstrate the density and view gaps with BUK-153-AC05 and BUK-153-AC06.
+- [x] 4.1 Demonstrate the density and view gaps with BUK-153-AC05 and BUK-153-AC06.
 - [ ] 4.2 Compact both shelves, list rows and loading placeholders. Keep the spotlight intact.
 - [ ] 4.3 Offer keyboard-accessible controls without resetting the result set.
 - [ ] 4.4 Update design guidance and verify sizing, pagination, accessibility and existing scenarios.
