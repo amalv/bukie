@@ -77,7 +77,7 @@ try {
     process.execPath,
     [playwrightBin, "test", ...process.argv.slice(2)],
     {
-      env: { ...process.env, PLAYWRIGHT_BASE_URL: baseURL },
+      env: { ...runtimeEnv, PLAYWRIGHT_BASE_URL: baseURL },
       stdio: "inherit",
     },
   );

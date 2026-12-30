@@ -8,6 +8,6 @@
 
 ## 2. Implement and verify
 
-- [ ] 2.1 Apply a shared publication rule to details, summaries, filters and publication cursors for the two ISBNs.
-- [ ] 2.2 Verify scope, projection consistency, pagination and recovery of a reviewed date. Document the read rule.
-- [ ] 2.3 Run strict OpenSpec validation, lint, unit checks, isolated Playwright and the acceptance checker.
+- [x] 2.1 Apply a shared publication rule to details, summaries, filters and publication cursors for the two ISBNs.
+- [x] 2.2 Verify scope, projection consistency, pagination and recovery of a reviewed date. Document the read rule.
+- [x] 2.3 Run strict OpenSpec validation, lint, unit checks, isolated Playwright and the acceptance checker.

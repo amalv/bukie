@@ -458,6 +458,64 @@ describe("normalized catalog repository", () => {
     }
   });
 
+  it("requires a matching review and display permission for a disputed ISBN", async () => {
+    const [work] = await repository.listWorkSummaries(
+      query({ q: "June, Precisely" }),
+    );
+    const editionId = work.preferredEdition?.id;
+    const matches = () =>
+      repository.listWorkSummaries(
+        query({ q: work.title, period: "1950-1999" }),
+      );
+    raw.exec("begin");
+    try {
+      raw
+        .prepare(`update edition_identifiers set edition_id = ?, value_normalized = '9780553293357'
+                   where value_normalized = '9780441172719'`)
+        .run(editionId);
+      expect(await matches()).toHaveLength(0);
+      raw
+        .prepare(`update field_observations set provenance_kind = 'curated',
+        actor_ref = 'test:reviewer', reason = 'Reviewed edition fixture'
+        where entity_id = ? and field_key = 'edition.publication_date'`)
+        .run(editionId);
+      const [reviewed] = await matches();
+      expect(reviewed.preferredEdition?.publication).toEqual({
+        date: "1965",
+        precision: "year",
+      });
+      const policy = raw.prepare(
+        "update metadata_sources set metadata_policy = ? where key = 'legacy_catalog'",
+      );
+      policy.run(
+        JSON.stringify({
+          display: true,
+          fieldPermission: { allowedFields: ["work.authors"] },
+        }),
+      );
+      expect(await matches()).toHaveLength(0);
+      policy.run(
+        JSON.stringify({
+          display: true,
+          fieldPermission: { allowedFields: ["edition.publication_date"] },
+        }),
+      );
+      expect(await matches()).toHaveLength(1);
+      raw
+        .prepare(`update editions set publication_date = '1972', publication_sort_date = '1972-01-01'
+        where id = ?`)
+        .run(editionId);
+      expect(await matches()).toHaveLength(0);
+      expect(
+        (await repository.listNewArrivals(50)).find(
+          (item) => item.id === work.id,
+        )?.preferredEdition?.publication,
+      ).toBeUndefined();
+    } finally {
+      raw.exec("rollback");
+    }
+  });
+
   it("keeps publication sorting and period filters edition-based", async () => {
     const beforeSort = await repository.listWorkSummaries(
       query({ sort: "publication" }),

@@ -117,7 +117,15 @@ describe.skipIf(!isolatedUrl)("Postgres normalized catalog rebuild", () => {
         },
         limit: 10,
       });
-      expect(combined.items.map((work) => work.title)).toContain("Dune");
+      expect(dune[0].preferredEdition?.publication).toBeUndefined();
+      expect(detail?.preferredEdition?.publication).toBeUndefined();
+      expect(combined).toMatchObject({ total: 0, items: [] });
+      const confirmed = await repository.listWorkSummaries({
+        q: "Neuromancer",
+        period: "1950-1999",
+        sort: "publication",
+      });
+      expect(confirmed[0]?.preferredEdition?.publication?.date).toBe("1984");
 
       for (const sort of ["title", "added", "publication"] as const) {
         const expected = await repository.listWorkSummaries({ sort });
