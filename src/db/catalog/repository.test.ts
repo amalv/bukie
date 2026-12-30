@@ -418,6 +418,46 @@ describe("normalized catalog repository", () => {
     );
   });
 
+  it("keeps disputed editions in the undated group without hiding other 1965 editions", async () => {
+    raw.exec("begin");
+    try {
+      raw.exec(`update editions set publication_date = '1965',
+        publication_precision = 'year', publication_sort_date = '1965-01-01'
+        where id in (select edition_id from edition_identifiers
+          where value_normalized = '9780441172719')`);
+      const active = query({ sort: "publication" });
+      const works = await repository.listWorkSummaries(active);
+      const disputed = works.find((work) => work.title === "The Quiet Orbit");
+      expect(disputed?.preferredEdition).toBeDefined();
+      expect(disputed?.preferredEdition?.publication).toBeUndefined();
+      const lastDated = works.findLastIndex(
+        (work) => work.preferredEdition?.publication,
+      );
+      const unknown = works.slice(lastDated + 1).map((work) => work.id);
+      expect(unknown).toContain(disputed?.id);
+      expect(unknown).toEqual([...unknown].sort());
+      const page = await repository.pageWorkSummaries({
+        query: { ...active, period: "1950-1999" },
+        limit: 50,
+      });
+      expect(page.items.map((work) => work.title)).toContain("June, Precisely");
+      expect(page.items).not.toContainEqual(disputed);
+      expect(page.total).toBe(page.items.length);
+      const after = await repository.pageWorkSummaries({
+        query: active,
+        limit: lastDated + 1,
+      });
+      const next = await repository.pageWorkSummaries({
+        query: active,
+        limit: 50,
+        after: after.nextCursor,
+      });
+      expect(next.items.map((work) => work.id)).toEqual(unknown);
+    } finally {
+      raw.exec("rollback");
+    }
+  });
+
   it("keeps publication sorting and period filters edition-based", async () => {
     const beforeSort = await repository.listWorkSummaries(
       query({ sort: "publication" }),

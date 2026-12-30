@@ -2,9 +2,9 @@
 
 ## 1. Reproduce and specify
 
-- [ ] 1.1 Demonstrate a failing check for inherited edition dates before changing the reader.
-- [ ] 1.2 Cover BUK-150-AC01 and BUK-150-AC02 on book pages and in structured data, preserving BUK-145-AC01.
-- [ ] 1.3 Exercise BUK-150-AC03 with isolated reviewed evidence and BUK-150-AC04 with filtered catalog results.
+- [x] 1.1 Demonstrate a failing check for inherited edition dates before changing the reader.
+- [x] 1.2 Cover BUK-150-AC01 and BUK-150-AC02 on book pages and in structured data, preserving BUK-145-AC01.
+- [x] 1.3 Exercise BUK-150-AC03 with isolated reviewed evidence and BUK-150-AC04 with filtered catalog results.
 
 ## 2. Implement and verify
 

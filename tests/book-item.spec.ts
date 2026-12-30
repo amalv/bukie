@@ -3,6 +3,7 @@ import Database from "better-sqlite3";
 import { expect, test } from "@playwright/test";
 
 const DUNE_ID = "7adeda04-34e2-5a7d-a101-de0578138b29";
+const FOUNDATION_ID = "c6598f08-1978-5dca-9165-9b12c0255372";
 const PARTIAL_ID = "00a218bd-3005-59cd-9c23-13efb48abe5a";
 
 function workUrl(baseURL: string | undefined, id: string): string {
@@ -68,7 +69,7 @@ test.describe("Book item page", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
-  test("Dune shows only the edition date", { tag: "@BUK-145-AC02" }, async ({
+  test("Dune omits its unverified edition year", { tag: "@BUK-150-AC01" }, async ({
     baseURL,
     page,
     request,
@@ -98,11 +99,9 @@ test.describe("Book item page", () => {
       "Book details",
     ]);
     const details = page.getByRole("region", { name: "Book details" });
-    const publication = details.locator("dl > div").filter({
-      has: page.getByText("Published", { exact: true }),
-    });
-    await expect(publication.locator("dd")).toHaveText("1965");
-    await expect(publication).toBeVisible();
+    await expect(details.getByText("9780441172719")).toBeVisible();
+    await expect(details.getByText("Published", { exact: true })).toHaveCount(0);
+    await expect(details).not.toContainText("1965");
     await expect(page.getByText(/^First published/i)).toHaveCount(0);
     await expect(page.getByText("ISBN-13", { exact: true })).toBeVisible();
     await expect(
@@ -124,10 +123,26 @@ test.describe("Book item page", () => {
       genre: ["Science Fiction"],
     });
     expect(jsonLd).not.toHaveProperty("datePublished");
-    expect(jsonLd.workExample).toContainEqual(
-      expect.objectContaining({ datePublished: "1965" }),
-    );
+    expect(jsonLd.workExample[0].isbn).toContain("9780441172719");
+    expect(jsonLd.workExample[0]).not.toHaveProperty("datePublished");
     expect(JSON.stringify(jsonLd)).not.toMatch(/rating|popularity|trending/i);
+  });
+
+  test("Foundation omits its unverified edition year", { tag: "@BUK-150-AC02" }, async ({
+    baseURL, page, request,
+  }) => {
+    await page.goto(workUrl(baseURL, FOUNDATION_ID));
+    const details = page.getByRole("region", { name: "Book details" });
+    await expect(details.getByText("9780553293357")).toBeVisible();
+    await expect(details.getByText("Published", { exact: true })).toHaveCount(0);
+    await expect(details).not.toContainText("1951");
+    const structured = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "");
+    expect(structured.workExample[0]).not.toHaveProperty("datePublished");
+    const response = await request.get(`/api/books/${FOUNDATION_ID}`);
+    expect(response.ok()).toBe(true);
+    const detail = await response.json();
+    expect(detail.preferredEdition).not.toHaveProperty("publication");
+    expect(detail.editions[0]).not.toHaveProperty("publication");
   });
 
   test("Moby-Dick shows only the work date", { tag: "@BUK-145-AC01" }, async ({
