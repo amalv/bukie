@@ -2,6 +2,7 @@ import "@testing-library/jest-dom";
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as repo from "@/features/books/repo";
+import { spotlightIds } from "@/features/discovery/spotlightPicks";
 import { workSummaryFixture } from "@/test/catalog-fixtures";
 import Page from "./page";
 
@@ -17,6 +18,7 @@ describe("homepage", () => {
       hasNext: false,
       total: 1,
     });
+    vi.spyOn(repo, "getWorksByIds").mockResolvedValue([]);
     vi.spyOn(repo, "getNewArrivals").mockResolvedValue([workSummaryFixture]);
     vi.spyOn(repo, "getCatalogCategories").mockResolvedValue([
       { slug: "fiction", label: "Fiction" },
@@ -46,6 +48,26 @@ describe("homepage", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("skips missing works and hides navigation with only one available pick", async () => {
+    vi.spyOn(repo, "getWorksByIds").mockResolvedValue([
+      { ...workSummaryFixture, id: spotlightIds[0], authors: [] },
+      { ...workSummaryFixture, id: spotlightIds[1] },
+    ]);
+    render(await Page({ searchParams: Promise.resolve({}) }));
+    expect(
+      screen.getByRole("link", { name: `Open ${workSummaryFixture.title}` }),
+    ).toHaveAttribute("href", `/books/${spotlightIds[1]}`);
+    expect(screen.queryByRole("button", { name: "Next book" })).toBeNull();
+  });
+
+  it("retains the rest of the catalog when the feature read fails", async () => {
+    vi.spyOn(repo, "getWorksByIds").mockRejectedValue(new Error("unavailable"));
+    render(await Page({ searchParams: Promise.resolve({}) }));
+    expect(screen.queryByRole("region", { name: "Book spotlight" })).toBeNull();
+    expect(screen.getByRole("searchbox")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "All Books" })).toBeVisible();
+  });
+
   it("renders normalized new arrivals with canonical continuation", async () => {
     render(await Page({ searchParams: Promise.resolve({}) }));
     expect(
@@ -63,6 +85,7 @@ describe("homepage", () => {
     expect(
       screen.getByText(/Active filters: Search: “example”/),
     ).toBeInTheDocument();
+    expect(repo.getWorksByIds).not.toHaveBeenCalled();
     expect(page).toHaveBeenCalledWith({
       query: {
         q: "example",

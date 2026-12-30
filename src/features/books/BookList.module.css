@@ -1,19 +1,69 @@
 .catalogGrid[data-presentation="grid"] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columns, 2), minmax(0, 1fr));
+  gap: 18px 12px;
 }
 
 .compactGrid[data-presentation="compact"] {
   grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
 }
 
-@media (min-width: 640px) {
-  .catalogGrid[data-presentation="grid"] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+/* The preview shares grid and skeleton geometry. Keep two rows on
+   phones and one from tablet widths. View all opens the full list. */
+@media (width < 360px) {
+  .preview > li:nth-child(n + 5) {
+    display: none;
   }
 }
-
-@media (min-width: 768px) {
+@media (360px <= width < 510px) {
+  .catalogGrid {
+    --columns: 3;
+  }
+  .preview > li:nth-child(n + 7) {
+    display: none;
+  }
+}
+@media (510px <= width < 768px) {
+  .catalogGrid {
+    --columns: 4;
+  }
+}
+@media (768px <= width < 930px) {
+  .catalogGrid {
+    --columns: 5;
+  }
+  .preview > li:nth-child(n + 6) {
+    display: none;
+  }
+}
+@media (930px <= width < 1090px) {
+  .catalogGrid {
+    --columns: 6;
+  }
+  .preview > li:nth-child(n + 7) {
+    display: none;
+  }
+}
+@media (1090px <= width < 1250px) {
+  .catalogGrid {
+    --columns: 7;
+  }
+  .preview > li:nth-child(n + 8) {
+    display: none;
+  }
+}
+@media (width >= 1250px) {
+  .catalogGrid {
+    --columns: 8;
+  }
+}
+@media (width >= 640px) {
   .catalogGrid[data-presentation="grid"] {
-    grid-template-columns: repeat(auto-fill, minmax(182px, 1fr));
+    gap: 24px 16px;
+  }
+}
+@media (width >= 1280px) {
+  .catalogGrid[data-presentation="grid"] {
+    column-gap: 18px;
   }
 }

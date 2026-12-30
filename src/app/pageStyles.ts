@@ -41,7 +41,7 @@ export const pageStyles = {
   allBooksHeader:
     "mb-[var(--spacing-1)] mt-[var(--spacing-2)] flex min-h-[40px] items-center justify-between gap-[var(--spacing-1)]",
   booksCount:
-    "shrink-0 text-right text-[0.95rem] leading-[var(--line-normal)] text-[var(--color-on-surface)] opacity-90",
+    "text-[0.875rem] leading-[var(--line-normal)] text-[color:var(--muted)]",
   sectionTitleRow: "inline-flex items-center gap-[var(--spacing-1)]",
   sectionTitle:
     "m-0 text-[clamp(1.35rem,2.3vw,1.8rem)] leading-[var(--line-tight)] font-bold text-[var(--color-on-background)]",

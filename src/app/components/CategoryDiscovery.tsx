@@ -1,3 +1,9 @@
+import Castle from "lucide-react/dist/esm/icons/castle.js";
+import ChevronRight from "lucide-react/dist/esm/icons/chevron-right.js";
+import Fingerprint from "lucide-react/dist/esm/icons/fingerprint-pattern.js";
+import Globe from "lucide-react/dist/esm/icons/globe.js";
+import Landmark from "lucide-react/dist/esm/icons/landmark.js";
+import Orbit from "lucide-react/dist/esm/icons/orbit.js";
 import Link from "next/link";
 import { Container } from "@/design/layout/grid";
 import type { CatalogCategory } from "@/features/books/catalogQuery";
@@ -6,12 +12,21 @@ import {
   HOME_SECTIONS,
   sectionContext,
 } from "@/features/discovery/homeSections";
+import styles from "./CategoryDiscovery.module.css";
 import { SectionHeader } from "./SectionHeader";
 
 type Props = {
   categories?: CatalogCategory[];
   error?: boolean;
   loading?: boolean;
+};
+
+const icons: Record<string, typeof Castle> = {
+  classics: Landmark,
+  fantasy: Castle,
+  "mystery-thriller": Fingerprint,
+  "non-fiction": Globe,
+  "science-fiction": Orbit,
 };
 
 const definition = HOME_SECTIONS.categories;
@@ -37,7 +52,7 @@ export function CategoryDiscovery({
             </p>
             <ul
               aria-hidden="true"
-              className="grid list-none grid-cols-2 gap-[var(--spacing-1)] p-0 sm:grid-cols-3 lg:grid-cols-5"
+              className={styles.categories}
               data-testid="category-list"
             >
               {["one", "two", "three", "four", "five"].map((key) => (
@@ -62,24 +77,30 @@ export function CategoryDiscovery({
             </a>
           </div>
         ) : categories && categories.length > 0 ? (
-          <ul
-            className="grid list-none grid-cols-2 gap-[var(--spacing-1)] p-0 sm:grid-cols-3 lg:grid-cols-5"
-            data-testid="category-list"
-          >
-            {categories.map((category) => (
-              <li className="min-w-0" key={category.slug}>
-                <Link
-                  href={categoryCatalogHref(category.slug)}
-                  prefetch={false}
-                  aria-label={`${category.label} books`}
-                  data-discovery-link
-                  className="flex min-h-14 items-center justify-between gap-[var(--spacing-1)] rounded-[var(--radius-md)] border border-[color:var(--color-outline)] bg-[var(--color-background)] px-[var(--spacing-2)] py-[var(--spacing-1)] font-semibold text-[var(--color-on-background)] shadow-[var(--elevation-0)] transition-[border-color,background-color,box-shadow] duration-150 hover:border-[color:var(--color-primary)] hover:bg-[var(--color-overlay)] hover:shadow-[var(--elevation-1)] focus-visible:border-[color:var(--color-primary)] focus-visible:bg-[var(--color-overlay)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] motion-reduce:transition-none"
-                >
-                  <span className="min-w-0">{category.label}</span>
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </li>
-            ))}
+          <ul className={styles.categories} data-testid="category-list">
+            {categories.map((category) => {
+              const Icon = icons[category.slug] ?? Globe;
+              return (
+                <li className="min-w-0" key={category.slug}>
+                  <Link
+                    href={categoryCatalogHref(category.slug)}
+                    prefetch={false}
+                    aria-label={`${category.label} books`}
+                    data-discovery-link={category.slug}
+                    className={styles.tile}
+                  >
+                    <Icon
+                      aria-hidden
+                      width={27}
+                      height={27}
+                      strokeWidth={1.6}
+                    />
+                    <span>{category.label}</span>
+                    <ChevronRight aria-hidden />
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <div

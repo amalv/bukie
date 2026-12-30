@@ -295,13 +295,11 @@ place the cover beside the text without changing heading or focus order.
 
 ## Truncation and missing-data rules
 
-- Title: two visual lines in a grid card and two in a compact row. The complete
-  title remains the link's accessible name and must be available without hover.
-- Authors: show up to two names in source order. Use `and N more` when more
+- Grid cards limit visible titles to two lines. List rows let the title wrap in full. Both views keep the full title in the accessible link name.
+- Show up to two authors in source order. Allow two lines in the grid and wrap names freely in the list. Use `and N more` when more
   credits exist; its accessible text includes the hidden names when the domain
   result provides them.
-- Category: show only the primary category inline. Truncate to one line without
-  placing it over the cover.
+- Show the primary category under the author. Let long category and date combinations wrap in either view.
 - Publication: show the selected preferred-edition year only. A missing or
   conflicting date contributes no separator and no placeholder year.
 - Cover: use the shared placeholder. Grid-card cover images are decorative when
@@ -346,7 +344,8 @@ to the same route.
 | Surface | Treatment | Reason |
 |---|---|---|
 | Default catalog browse | Variant B grid | Cover-led browsing with enough comparison context |
-| Search and filtered results | Variant D compact rows | Users compare attributes and scan longer titles |
+| Text searches | Variant D compact rows | Readers can scan longer titles |
+| Category, publication and sort results without a text query | Variant B grid | Keep visual browsing consistent with the main catalog |
 | Small homepage collection | Variant B grid | Consistent recognition; #109 may choose one Variant C feature |
 | Detail-page related works | Variant A or B grid | Use B only when eligible evidence is available |
 | Loading | Matching skeleton for selected treatment | Prevent layout shift |
@@ -358,37 +357,27 @@ records between grid and row.
 
 ## Responsive specification
 
-The default grid uses an adaptive `2/3/4/5/6` column progression and keeps the
-cover at `2:3`. The intermediate five-column state prevents cards from growing
-abruptly before the six-column desktop layout fits.
+The catalog grid keeps the 2:3 cover ratio. The New Arrivals preview shares
+its columns, with a maximum of two rows below 768px and one row from 768px.
+View all opens the full added-date catalog. The spotlight keeps its own sizing.
 
-| Viewport | Container target | Columns | Gap | Expected card width | Notes |
-|---:|---|---:|---:|---:|---|
-| 320 | 16px side padding | 2 | 12px | 138px | No badge overlay; two-line title; whole card is the touch target |
-| 768 | 24px side padding | 3 | 24px | 224px | Full evidence-aware summary fits without overlap |
-| 1024 | 28px side padding | 4 | 24px | 224px | Stable four-up comparison density |
-| ~1062–1279 | 28px side padding | 5 | 24px | 182–226px | Intermediate density avoids oversized desktop cards |
-| 1440 | 32px side padding | 6 | 24px | 209px | Six-up maximum; container prevents uncontrolled widening |
+| Screen width | Grid columns | Preview limit | Example cover width |
+| --- | ---: | ---: | --- |
+| Below 360px | 2 | 4 | 138px at 320px |
+| 360–509px | 3 | 6 | 111px at 390px |
+| 510–767px | 4 | 8 | 138px at 640px |
+| 768–929px | 5 | 5 | 131px at 768px |
+| 930–1089px | 6 | 6 | 148px at 1024px |
+| 1090–1249px | 7 | 7 | 135px at 1100px |
+| 1250px and wider | 8 | 8 | 136px at 1280px |
 
-The catalog grid uses these layout rules:
+Grid and List controls appear beside the heading of a nonempty paginated
+collection. Use the pressed state to identify the active view. Switching views
+keeps focus on the control and preserves the URL, loaded books, order and
+cursor. Reloading or opening a new query uses the default for that query.
 
-```text
-base:               2 equal columns
-640px:              3 equal columns
-768px and wider:    auto-fill columns with a 182px minimum
-desktop maximum:    6 columns within the shared container
-```
-
-The implementation slice must first remove the duplicate breakpoint sequences
-in `grid.module.css` and align them with the shared token values. Tests must
-assert the rendered columns at 320, 768, 1024, intermediate desktop widths,
-1440 and a wider capped-container viewport rather than relying only on class
-names.
-
-Compact rows remain one column at all four validation widths. The cover target
-is 88 by 132 pixels at 320, 96 by 144 pixels from 768 upward, with text allowed
-to shrink through `min-width: 0`. Rows and cards must not create horizontal
-scroll, clipped focus indicators or action overlap at 200% text zoom.
+List rows use one column and 66 × 99px covers. The grid and list both reserve
+their cover dimensions while images load. Each card has one focus target.
 
 ## Accessibility specification
 
@@ -436,7 +425,7 @@ production fallbacks.
 | Fixture | Shape | Required result |
 |---|---|---|
 | Full | Short title, two authors, category, year, eligible rating/count, cover | Every selected line renders with conditional separators |
-| Long | 120-character title, four ordered authors, long category | Two-line title; two authors plus count; one-line category; no overflow |
+| Long | 120-character title, four ordered authors, long category | Grid titles and authors fit within two lines each. List titles and credits wrap. Categories stay within the card. |
 | Minimal | Title, one author, no edition metadata or rating | Variant A graceful minimum; no empty separators |
 | Anonymous | Title with curated `Anonymous`, missing cover | Placeholder cover and stored author label |
 | Multiple editions | Work with preferred and alternate editions | Card uses only preferred-edition year/cover; no edition mixing |

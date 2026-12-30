@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import Clock from "lucide-react/dist/esm/icons/clock.js";
+import ArrowRight from "lucide-react/dist/esm/icons/arrow-right.js";
 import { Container } from "@/design/layout/grid";
 import { BookList } from "@/features/books/BookList";
 import {
@@ -14,6 +14,7 @@ import { DEFAULT_BOOKS_PAGE_SIZE } from "@/features/books/pageSize";
 import {
   getCatalogCategories,
   getNewArrivals,
+  getWorksByIds,
   getWorksPage,
 } from "@/features/books/repo";
 import {
@@ -21,13 +22,19 @@ import {
   NEW_ARRIVALS_PREVIEW_LIMIT,
   sectionContext,
 } from "@/features/discovery/homeSections";
+import { Spotlight } from "@/features/discovery/Spotlight";
+import {
+  selectSpotlight,
+  spotlightIds,
+} from "@/features/discovery/spotlightPicks";
 import { CatalogFilters } from "../CatalogFilters";
-import { BooksCount } from "../components/BooksCount";
 import { CategoryDiscovery } from "../components/CategoryDiscovery";
 import { SectionHeader } from "../components/SectionHeader";
+import Header from "../Header";
 import { normalizeAfter } from "../helpers/pageParams";
 import { pageStyles as s } from "../pageStyles";
 import { SearchForm } from "../SearchForm";
+import styles from "./discovery.module.css";
 
 type SearchParams = { [key: string]: string | string[] | undefined };
 
@@ -42,7 +49,7 @@ export default async function Page({
     const queryIsActive =
       hasCatalogFilters(query) || query.sort !== DEFAULT_CATALOG_SORT;
     const after = normalizeAfter(resolved?.after);
-    const [pageResult, categoriesResult, arrivalsResult] =
+    const [pageResult, categoriesResult, arrivalsResult, picksResult] =
       await Promise.allSettled([
         getWorksPage({
           query,
@@ -53,6 +60,7 @@ export default async function Page({
         queryIsActive
           ? Promise.resolve(undefined)
           : getNewArrivals(NEW_ARRIVALS_PREVIEW_LIMIT),
+        queryIsActive ? Promise.resolve([]) : getWorksByIds(spotlightIds),
       ]);
     const categories =
       categoriesResult.status === "fulfilled" ? categoriesResult.value : [];
@@ -60,6 +68,10 @@ export default async function Page({
       pageResult.status === "fulfilled" ? pageResult.value : undefined;
     const arrivals =
       arrivalsResult.status === "fulfilled" ? arrivalsResult.value : undefined;
+    const picks =
+      picksResult.status === "fulfilled"
+        ? selectSpotlight(picksResult.value)
+        : [];
     const queryKey = catalogQueryKey(query);
     const allBooks = HOME_SECTIONS["all-books"];
     const newArrivals = HOME_SECTIONS["new-arrivals"];
@@ -86,62 +98,50 @@ export default async function Page({
           : undefined;
 
     return (
-      <main>
-        <section className={s.hero}>
-          <Container>
-            <header className={s.header}>
-              <h1 className={s.title}>Discover Your Next Great Read</h1>
-              <p className={s.subtitle}>
-                Browse a curated catalog and search by title or author
-              </p>
-              <SearchForm
-                key={`search-${queryKey}`}
-                defaultValue={query.q}
-                query={query}
-              />
-              <CatalogFilters
-                key={`filters-${queryKey}`}
-                categories={categories}
-                categoriesUnavailable={categoriesResult.status === "rejected"}
-                query={query}
-              />
-            </header>
-          </Container>
-        </section>
-
-        <div className={s.contentSurface}>
+      <>
+        <Header
+          key={queryKey}
+          expanded={queryIsActive}
+          search={<SearchForm defaultValue={query.q} query={query} />}
+          filters={
+            <CatalogFilters
+              categories={categories}
+              categoriesUnavailable={categoriesResult.status === "rejected"}
+              query={query}
+            />
+          }
+        />
+        <main className={styles.catalog}>
+          <h1 className="sr-only">Discover Your Next Great Read</h1>
+          {picks.length > 0 && (
+            <Container>
+              <Spotlight picks={picks} />
+            </Container>
+          )}
           {!queryIsActive ? (
             <div>
               <CategoryDiscovery
                 categories={categories}
                 error={categoriesResult.status === "rejected"}
               />
-              <div className={s.sectionDivider} />
               <section aria-labelledby="new-arrivals">
                 <Container>
                   <SectionHeader
                     id="new-arrivals"
-                    icon={
-                      <Clock
-                        className={s.sectionHeaderIcon}
-                        width={20}
-                        height={20}
-                        aria-hidden
-                      />
-                    }
                     title={newArrivals.label}
-                    description={newArrivals.userNeed}
+                    description="Recently added to Bukie"
                     context={sectionContext(newArrivals)}
                     action={
                       <a
-                        className={s.sectionAction}
+                        className={styles.more}
                         href={newArrivals.continuation.href}
+                        aria-label={newArrivals.continuation.label}
                       >
-                        {newArrivals.continuation.label}
+                        View all{" "}
+                        <ArrowRight width={17} height={17} aria-hidden />
                       </a>
                     }
                   />
-                  {arrivals ? <BooksCount count={arrivals.length} /> : null}
                 </Container>
                 <BookList
                   works={arrivals}
@@ -158,7 +158,7 @@ export default async function Page({
                       Browse all books
                     </a>
                   }
-                  spacing="dense"
+                  preview
                   testId="new-arrivals-list"
                 />
               </section>
@@ -207,15 +207,18 @@ export default async function Page({
               <BookList error={allBooks.errorMessage} />
             </section>
           )}
-        </div>
-      </main>
+        </main>
+      </>
     );
   } catch (error) {
     console.error("Page render error:", error);
     return (
-      <main>
-        <BookList error="Failed to load books. Please try again." />
-      </main>
+      <>
+        <Header />
+        <main>
+          <BookList error="Failed to load books. Please try again." />
+        </main>
+      </>
     );
   }
 }

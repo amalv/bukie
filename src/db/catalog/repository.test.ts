@@ -249,6 +249,19 @@ describe("normalized catalog repository", () => {
     }
   });
 
+  it("fetches only the requested works once and skips absent IDs", async () => {
+    const [first, second] = await repository.listWorkSummaries();
+    const picks = await repository.listWorksByIds([
+      second.id,
+      "absent",
+      first.id,
+      second.id,
+    ]);
+    expect(picks).toHaveLength(2);
+    expect(picks).toEqual(expect.arrayContaining([first, second]));
+    expect(await repository.listWorksByIds([])).toEqual([]);
+  });
+
   it("returns deterministic new arrivals", async () => {
     const first = await repository.listNewArrivals(4);
     const second = await repository.listNewArrivals(4);

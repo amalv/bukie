@@ -19,8 +19,8 @@ export type BookListProps = {
   emptyMessage?: string;
   emptyAction?: React.ReactNode;
   emptySuggestions?: string[];
-  /** Spacing preset above the grid */
-  spacing?: "normal" | "dense";
+  /** Limit a short preview to complete rows */
+  preview?: boolean;
   /** Stable locator for the containing surface's list. */
   testId?: string;
 };
@@ -39,13 +39,14 @@ export function BookList({
     "Try a different title or author",
     "Adjust or reset the active filters",
   ],
-  spacing = "normal",
+  preview = false,
   testId = "book-list",
 }: BookListProps) {
   const isCompact = presentation === "compact";
   const listClassName = [
     "m-0 list-none p-0",
     isCompact ? styles.compactGrid : styles.catalogGrid,
+    preview && !isCompact ? styles.preview : "",
   ].join(" ");
 
   if (loading) {
@@ -129,7 +130,7 @@ export function BookList({
   return (
     <Container
       className={
-        spacing === "dense"
+        preview
           ? "book-list-grid-top-dense mt-[var(--spacing-2)] pt-[var(--spacing-1)] pb-[var(--spacing-2)]"
           : "book-list-grid-top mt-[var(--spacing-2)] pt-[var(--spacing-1)] pb-[var(--spacing-2)]"
       }

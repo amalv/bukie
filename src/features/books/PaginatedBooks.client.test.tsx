@@ -5,7 +5,48 @@ import { workSummaryFixture } from "@/test/catalog-fixtures";
 import { PaginatedBooks } from "./PaginatedBooks.client";
 
 describe("PaginatedBooks", () => {
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("defaults text searches to List and switches without requesting data", () => {
+    const fetchPage = vi.fn();
+    vi.stubGlobal("fetch", fetchPage);
+    render(
+      <PaginatedBooks
+        initial={[workSummaryFixture]}
+        query={{ q: "example", sort: "title" }}
+        total={1}
+      />,
+    );
+    const list = screen.getByRole("button", { name: "List" });
+    const grid = screen.getByRole("button", { name: "Grid" });
+    expect(list).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(grid);
+    expect(list).toHaveAttribute("aria-pressed", "false");
+    expect(grid).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("book-list")).toHaveAttribute(
+      "data-presentation",
+      "grid",
+    );
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(fetchPage).not.toHaveBeenCalled();
+  });
+
+  it("omits the view control when there are no books to display", () => {
+    render(
+      <PaginatedBooks
+        initial={[]}
+        query={{ q: "missing", sort: "title" }}
+        total={0}
+      />,
+    );
+    expect(screen.queryByRole("group", { name: "Catalog view" })).toBeNull();
+    expect(
+      screen.getByRole("link", { name: "Reset all filters" }),
+    ).toBeVisible();
+  });
 
   it("appends normalized work summaries from the page API", async () => {
     const second = {

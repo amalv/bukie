@@ -75,6 +75,24 @@ function createPlaceholderRedirect(
   request: Request,
   reason: "configuration" | "local" | "origin" | "r2-missing",
 ): NextResponse {
+  // Cards layer their own typography under the image. Keep the existing
+  // placeholder redirect for consumers without a built-in fallback.
+  if (new URL(request.url).searchParams.get("fallback") === "typeset") {
+    return new NextResponse(
+      // A transparent GIF keeps its intrinsic 1px size even in WebKit.
+      Buffer.from(
+        "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==",
+        "base64",
+      ),
+      {
+        headers: {
+          "content-type": "image/gif",
+          "cache-control": FALLBACK_CACHE_CONTROL,
+          "x-bukie-cover-fallback": reason,
+        },
+      },
+    );
+  }
   const response = NextResponse.redirect(
     new URL(PLACEHOLDER_COVER, request.url),
     307,
