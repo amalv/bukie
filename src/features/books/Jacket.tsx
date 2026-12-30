@@ -65,7 +65,13 @@ export function Jacket({
           }
           loading={featured ? "eager" : "lazy"}
           unoptimized={shouldUnoptimizeImage(src)}
-          className="object-cover object-center motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
+          className="object-contain object-center"
+          onLoad={({ currentTarget }) => {
+            // The media route returns a transparent 1px image for missing artwork.
+            if (currentTarget.naturalWidth > 1) {
+              currentTarget.style.backgroundColor = "#141414";
+            }
+          }}
           onError={(event) => {
             event.currentTarget.hidden = true;
           }}

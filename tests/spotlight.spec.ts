@@ -91,3 +91,15 @@ test("keyboard navigation keeps the featured book and link together", {
     dune,
   );
 });
+
+test("tall artwork fits without cropping the title or author", async ({ page }) => {
+  await page.route("**/api/media/covers/**", route => route.fulfill({
+    contentType: "image/svg+xml",
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="320"><rect width="160" height="320" fill="navy"/></svg>',
+  }));
+  await page.goto("/");
+  const artwork = page.getByTestId("featured-cover").locator("img");
+  await expect(artwork).toHaveJSProperty("naturalWidth", 160);
+  await expect(artwork).toHaveCSS("object-fit", "contain");
+  await expect(artwork).toHaveCSS("background-color", "rgb(20, 20, 20)");
+});
