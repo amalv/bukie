@@ -29,6 +29,12 @@ for (const [width, height] of [
       await expect(element).toBeVisible();
       await expect(element).toBeInViewport({ ratio: 1 });
     }
+    const cover = await feature.getByTestId("featured-cover").boundingBox();
+    const intro = await feature.getByText(/^On the desert planet/).boundingBox();
+    expect(cover?.width).toBeGreaterThan(80);
+    if (width === 390 && cover && intro) {
+      expect(cover.y + cover.height).toBeLessThan(intro.y);
+    }
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 }
@@ -52,7 +58,7 @@ test("reveal and apply filters on mobile", { tag: "@BUK-153-AC03" }, async ({
   const filters = page.getByRole("button", { name: "Filters", exact: true });
   await expect(filters).toHaveAttribute("aria-expanded", "false");
   await filters.click();
-  await page.getByLabel("Category", { exact: true }).selectOption("classics");
+  await page.getByRole("combobox", { name: "Category", exact: true }).selectOption("classics");
   await page.getByRole("button", { name: "Apply" }).click();
   await expect(page).toHaveURL("/?category=classics");
   await expect(

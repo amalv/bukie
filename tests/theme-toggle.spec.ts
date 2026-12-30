@@ -8,7 +8,7 @@ test.describe("Theme toggle", () => {
     await context.clearCookies();
     await page.goto("/", { waitUntil: "networkidle" });
 
-    const toggle = page.locator('header button[type="button"]');
+    const toggle = page.getByRole("button", { name: /switch to .* mode/i });
     await expect(toggle).toBeEnabled();
     await expect(toggle).toHaveAccessibleName(/switch to dark mode/i);
     await expect(toggle).toHaveCSS("cursor", "pointer");
@@ -38,7 +38,10 @@ test.describe("Theme toggle", () => {
     await page.mouse.move(0, 0);
     await expect(toggle).toHaveCSS("background-color", restingBackground);
 
-    await page.keyboard.press("Tab");
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press("Tab");
+      if (await toggle.evaluate((node) => document.activeElement === node)) break;
+    }
     await expect(toggle).toBeFocused();
     await expectHighlight();
     expect(
@@ -52,8 +55,8 @@ test.describe("Theme toggle", () => {
         };
       }),
     ).toMatchObject({
-      color: "rgb(14, 165, 233)",
-      offset: 2,
+      color: "rgb(170, 69, 39)",
+      offset: 3,
       style: "solid",
       width: 2,
     });
@@ -72,7 +75,7 @@ test.describe("Theme toggle", () => {
     await page.keyboard.press("Tab");
     await page.keyboard.press("Shift+Tab");
     await expect(toggle).toBeFocused();
-    await expect(toggle).toHaveCSS("outline-color", "rgb(56, 189, 248)");
+    await expect(toggle).toHaveCSS("outline-color", "rgb(255, 164, 122)");
 
     const cookie = (await context.cookies()).find(
       ({ name }) => name === "theme",

@@ -22,6 +22,7 @@ test.describe("Explainable homepage discovery", () => {
     expect(html).toContain('href="/?sort=added"');
 
     await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: "All Books" })).toBeVisible();
     const headings = await page
       .locator("h1, h2")
       .evaluateAll((nodes) => nodes.map((node) => node.textContent?.trim()));

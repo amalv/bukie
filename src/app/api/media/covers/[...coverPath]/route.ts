@@ -75,6 +75,20 @@ function createPlaceholderRedirect(
   request: Request,
   reason: "configuration" | "local" | "origin" | "r2-missing",
 ): NextResponse {
+  // Cards layer their own typography under the image. Keep the existing
+  // placeholder redirect for consumers without a built-in fallback.
+  if (new URL(request.url).searchParams.get("fallback") === "typeset") {
+    return new NextResponse(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>',
+      {
+        headers: {
+          "content-type": "image/svg+xml",
+          "cache-control": FALLBACK_CACHE_CONTROL,
+          "x-bukie-cover-fallback": reason,
+        },
+      },
+    );
+  }
   const response = NextResponse.redirect(
     new URL(PLACEHOLDER_COVER, request.url),
     307,

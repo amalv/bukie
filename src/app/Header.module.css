@@ -1,0 +1,139 @@
+.masthead {
+  background: var(--color-background);
+  border-bottom: 1px solid var(--color-outline);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 80px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font:
+    bold 2rem Georgia,
+    serif;
+  letter-spacing: -0.055em;
+  margin-right: clamp(0px, 4vw, 68px);
+}
+.brand svg {
+  color: var(--color-primary);
+}
+.search {
+  flex: 1;
+  min-width: 0;
+  max-width: 750px;
+}
+.search > div {
+  padding: 0;
+  margin: 0;
+}
+.search input {
+  border-radius: 11px;
+  height: 46px;
+  background: var(--field);
+  box-shadow: none;
+  padding-left: 44px;
+  font-size: 1rem;
+}
+.search input:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+.filters,
+.library {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  min-height: 44px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.filters {
+  border-radius: 11px;
+  padding-inline: 17px;
+  border: 1px solid var(--color-outline);
+  background: var(--color-surface);
+}
+.filters[aria-expanded="true"],
+.filters:hover {
+  background: var(--field);
+  border-color: var(--color-primary);
+}
+.library {
+  margin-left: auto;
+  padding-inline: 12px;
+}
+.library:hover,
+.brand:hover {
+  color: var(--color-primary);
+}
+.theme {
+  border-left: 1px solid var(--color-outline);
+  padding-left: 20px;
+}
+.theme button {
+  box-shadow: none;
+}
+.panel {
+  padding-bottom: 18px;
+}
+.panel > div {
+  margin: auto;
+  max-width: none;
+}
+.panel form {
+  padding: 12px;
+}
+.masthead :is(a, button):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+@media (max-width: 820px) {
+  .bar {
+    gap: 10px;
+  }
+  .brand {
+    margin-right: 0;
+  }
+  .theme {
+    padding-left: 0;
+    border: 0;
+  }
+  .library {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 720px) {
+  .bar {
+    flex-wrap: wrap;
+    min-height: 62px;
+    padding: 10px 0;
+    row-gap: 12px;
+  }
+  .search {
+    order: 1;
+    flex: 1 1 calc(100% - 58px);
+  }
+  .filters {
+    order: 2;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+  }
+  .filters span {
+    display: none;
+  }
+  .brand {
+    font-size: 1.75rem;
+  }
+  .library {
+    font-size: 0.875rem;
+    gap: 6px;
+  }
+}

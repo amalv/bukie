@@ -160,6 +160,7 @@ export type CatalogRepository = {
     limit: number;
   }): Promise<PageResult<WorkSummary>>;
   listCategories(): Promise<CatalogCategory[]>;
+  listWorksByIds(ids: string[]): Promise<WorkSummary[]>;
   listNewArrivals(limit?: number): Promise<WorkSummary[]>;
   getWorkDetail(id: string): Promise<WorkDetail | undefined>;
 };
@@ -1001,6 +1002,14 @@ export function createCatalogRepository(
         where status = 'active'
         order by label asc, slug asc
       `);
+    },
+
+    async listWorksByIds(ids) {
+      const rows = await queryInChunks<WorkRow>(
+        [...new Set(ids)],
+        (values) => `${workColumns} where w.id in (${values})`,
+      );
+      return projectWorks(rows);
     },
 
     async listNewArrivals(limit = 24) {

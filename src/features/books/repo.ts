@@ -72,3 +72,7 @@ export async function findWorkById(
 export async function getNewArrivals(limit = 24): Promise<WorkSummary[]> {
   return (await repository()).listNewArrivals(limit);
 }
+
+export async function getWorksByIds(ids: string[]): Promise<WorkSummary[]> {
+  return (await repository()).listWorksByIds(ids);
+}

@@ -1,0 +1,102 @@
+.catalog {
+  padding-block: 26px 36px;
+}
+.pending {
+  min-height: 345px;
+  background: var(--field);
+  border-radius: 20px;
+  margin-bottom: 32px;
+}
+.catalog h2 {
+  font:
+    600 clamp(1.48rem, 2.1vw, 2rem) / 1.2 Georgia,
+    serif;
+  letter-spacing: -0.03em;
+}
+.catalog header {
+  margin: 0 0 15px;
+  gap: 0;
+}
+.catalog header p {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.catalog section[aria-labelledby="browse-by-category"] {
+  margin-bottom: 30px;
+}
+.catalog section[aria-labelledby="new-arrivals"] {
+  margin-bottom: 32px;
+}
+.catalog section[aria-labelledby="all-books"] {
+  margin-top: 30px;
+}
+.catalog
+  :is(
+    section[aria-labelledby="browse-by-category"],
+    section[aria-labelledby="all-books"]
+  )
+  header
+  > p,
+.catalog section[aria-labelledby="new-arrivals"] header > p + p {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.catalog [class~="book-list-grid-top-dense"],
+.catalog [class~="book-list-grid-top"] {
+  margin-top: 0;
+  padding-top: 0;
+}
+.more {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: 0.95rem;
+  min-height: 44px;
+}
+.more:hover {
+  text-decoration: underline;
+}
+.catalog article[data-presentation="grid"] {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+.catalog article[data-presentation="grid"] > div:first-child {
+  border-radius: 5px 9px 9px 5px;
+  box-shadow:
+    0 4px 8px #2719001c,
+    0 1px 3px #27190018;
+}
+.catalog article[data-presentation="grid"] > div + div {
+  padding: 14px 2px;
+}
+.catalog article h3 {
+  font-size: 1.04rem;
+  letter-spacing: -0.015em;
+}
+.catalog article p {
+  color: var(--muted);
+}
+.catalog article:hover h3 {
+  color: var(--color-primary);
+}
+@media (max-width: 720px) {
+  .catalog {
+    padding-top: 16px;
+  }
+  .catalog header {
+    margin-bottom: 10px;
+  }
+  .catalog section[aria-labelledby="browse-by-category"] {
+    margin-bottom: 20px;
+  }
+  .catalog section[aria-labelledby="new-arrivals"] {
+    margin-bottom: 16px;
+  }
+}

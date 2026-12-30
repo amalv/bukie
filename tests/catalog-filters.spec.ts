@@ -7,6 +7,7 @@ const zeroResultUrl =
 
 async function expectDefaultControls(page: Page) {
   await expect(page.getByRole("searchbox")).toHaveValue("");
+  await page.getByRole("button", { name: "Filters", exact: true }).click();
   await expect(page.locator('select[name="category"]')).toHaveValue("");
   await expect(page.getByLabel("Publication period")).toHaveValue("");
   await expect(page.getByLabel("Sort by")).toHaveValue("title");

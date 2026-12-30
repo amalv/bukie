@@ -1,0 +1,76 @@
+"use client";
+
+import Image from "next/image";
+import {
+  COVER_CACHE_ROUTE_PREFIX,
+  PLACEHOLDER_COVER,
+  resolveBookCoverSrc,
+  shouldUnoptimizeImage,
+} from "@/media/covers";
+import styles from "./Jacket.module.css";
+
+type Props = {
+  title: string;
+  author?: string;
+  cover?: string;
+  genre?: string;
+  featured?: boolean;
+  compact?: boolean;
+};
+
+// The design underneath is decorative type, independent of edition artwork.
+export function Jacket({
+  title,
+  author,
+  cover,
+  genre,
+  featured,
+  compact,
+}: Props) {
+  const src = resolveBookCoverSrc(cover);
+  const color = Array.from(title).reduce(
+    (sum, c) => (4 * sum + c.charCodeAt(0)) % 7,
+    0,
+  );
+  return (
+    <div
+      className={styles.jacket}
+      data-tone={color}
+      data-genre={genre}
+      data-long={title.length > 35 || undefined}
+      data-featured={featured || undefined}
+      aria-hidden
+    >
+      <div className={styles.lettering}>
+        <span data-type={author} />
+        <strong data-type={title} />
+        <div className={styles.emblem} />
+      </div>
+      {src !== PLACEHOLDER_COVER && (
+        <Image
+          key={src}
+          src={
+            src.startsWith(COVER_CACHE_ROUTE_PREFIX)
+              ? `${src}?fallback=typeset`
+              : src
+          }
+          alt=""
+          fill
+          sizes={
+            featured
+              ? "196px"
+              : compact
+                ? "96px"
+                : "(min-width:1024px) 18vw, 46vw"
+          }
+          loading={featured ? "eager" : "lazy"}
+          unoptimized={shouldUnoptimizeImage(src)}
+          className="object-cover object-center motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
+          onError={(event) => {
+            event.currentTarget.hidden = true;
+          }}
+        />
+      )}
+    </div>
+  );
+}

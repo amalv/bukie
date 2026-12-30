@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="440" viewBox="0 0 1440 440" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2=".95" y2=".34">
+      <stop stop-color="#0e1e28"/><stop offset=".34" stop-color="#162c39"/><stop offset=".57" stop-color="#354451"/><stop offset=".76" stop-color="#b36748"/><stop offset="1" stop-color="#ffb366"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#ffca77"/><stop offset=".55" stop-color="#ffa15a" stop-opacity=".67"/><stop offset="1" stop-color="#ef7745" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fff5c3"/><stop offset=".68" stop-color="#ffd783"/><stop offset="1" stop-color="#fb994d"/>
+    </linearGradient>
+    <linearGradient id="sand" x2=".8" y2=".4">
+      <stop stop-color="#9d4833"/><stop offset=".45" stop-color="#e67537"/><stop offset="1" stop-color="#ffbc64"/>
+    </linearGradient>
+    <linearGradient id="front" x2=".8" y2=".38">
+      <stop stop-color="#152a35"/><stop offset=".33" stop-color="#211e27"/><stop offset=".68" stop-color="#612c29"/><stop offset="1" stop-color="#b5522c"/>
+    </linearGradient>
+    <linearGradient id="shade" x2="1" y2="0">
+      <stop stop-color="#102330"/><stop offset=".25" stop-color="#102330" stop-opacity=".97"/><stop offset=".52" stop-color="#102330" stop-opacity=".23"/><stop offset=".7" stop-color="#102330" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="stars" width="310" height="178" patternUnits="userSpaceOnUse">
+      <path d="M75 47h2m32 5h1m-28 33h2m26 40h1m65-75h1m97 47h1m-84-30h1M13 21h2m66 140h1M242 9h1M49 103h1m96 40h1m50-12h2" stroke="#ffe2b7" stroke-width="1.5" stroke-linecap="round"/>
+    </pattern>
+    <pattern id="ripple" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(74)">
+      <path d="M0 0V5" stroke="#ef9a59" stroke-width="1"/>
+    </pattern>
+    <filter id="grain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".69" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1440v440H0z"/>
+  <path fill="url(#stars)" opacity=".5" d="M0 0h1440v228H0z"/>
+  <ellipse cx="898" cy="215" rx="395" ry="298" fill="url(#halo)"/>
+  <g fill="none" stroke="#ffe0a2" opacity=".54">
+    <circle cx="874" cy="187" r="152" stroke-dasharray="420 9 2 6 76 9"/>
+    <circle cx="874" cy="187" r="161" stroke-width=".65"/>
+    <path d="M525 256Q630 52 823 0M967 0Q1265 81 1404 315" opacity=".45"/>
+  </g>
+  <circle cx="874" cy="187" r="123" fill="url(#sun)"/>
+  <path d="M623 126l1.8 7.2 7.2 1.8-7.2 1.8-1.8 7.2-1.8-7.2-7.2-1.8 7.2-1.8ZM735 49l1 5 5 1-5 1-1 5-1-5-5-1 5-1zM1315 60l2 8 8 2-8 2-2 8-2-8-8-2 8-2Z" fill="#ffeac1"/>
+  <g fill="#ffc16b" opacity=".77">
+    <path d="M1440 108l-146 11 59 3-193 14 223-9-53-4 110-5zM746 199l164-8-26 5 76 3-185 3zM895 156l107-7-10 5 90 2z"/>
+  </g>
+  <path fill="#d67644" d="M480 335L623 237 705 258 756 234 791 241 827 224 853 234 923 218 976 232 1055 214 1147 227 1440 131V440H480Z"/>
+  <path fill="#a34c35" d="M416 295L681 250 765 287 832 252 931 263 1163 227 1312 207 1346 181 1355 188 1398 172 1440 143V440H416Z"/>
+  <path fill="#6c3832" d="M1440 125l-46 36-8 31-20-4-29 21-105 32L919 313l521 91z"/>
+  <path fill="url(#sand)" d="M350 400C540 348 690 199 778 241S985 365 1159 270Q1290 196 1440 215V440H350Z"/>
+  <path fill="#893a2b" d="M770 238C842 252 916 347 1090 298C992 384 925 364 879 373S802 326 817 307Q839 276 770 238Z"/>
+  <path fill="url(#front)" d="M0 360C350 379 507 145 670 227S910 375 1072 340Q1236 312 1440 227V440H0Z"/>
+  <path fill="url(#ripple)" opacity=".45" d="M607 210C728 212 768 348 938 350C808 372 724 303 684 253Q663 222 607 210Z"/>
+  <path fill="#e4773e" d="M519 440C714 413 809 291 999 284Q1090 274 1160 258C1083 293 1039 278 934 322T767 440Z"/>
+  <path fill="#ffb65c" d="M600 430C687 377 834 292 988 285Q941 287 893 309L836 320Z"/>
+  <path fill="#71302b" d="M610 440C844 413 845 325 975 291C849 358 886 380 1075 341L1440 245V440Z"/>
+  <path fill="#331e25" d="M780 440Q1011 390 1209 328T1440 272V440Z"/>
+  <path fill="#121e2a" d="M0 369C376 310 429 239 561 258Q615 271 675 329C743 398 858 424 962 440H0Z"/>
+  <path fill="#182433" d="M1440 321C1324 327 1235 399 944 440H1440Z"/>
+  <path fill="url(#shade)" d="M0 0h1440v440H0z"/>
+  <path filter="url(#grain)" opacity=".24" style="mix-blend-mode:soft-light" d="M0 0h1440v440H0z"/>
+</svg>

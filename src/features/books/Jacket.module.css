@@ -1,0 +1,229 @@
+.jacket {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  --paper: #22384e;
+  --ink: #ffdfa9;
+  --foil: #db8958;
+  color: var(--ink);
+  background: var(--paper);
+}
+.jacket[data-tone="1"] {
+  --paper: #a84429;
+  --ink: #ffecd4;
+  --foil: #f0bb78;
+}
+.jacket[data-tone="2"] {
+  --paper: #214a46;
+  --ink: #f4dfb2;
+  --foil: #86c0ab;
+}
+.jacket[data-tone="3"] {
+  --paper: #eab667;
+  --ink: #282d37;
+  --foil: #ad4f30;
+}
+.jacket[data-tone="4"] {
+  --paper: #53374c;
+  --ink: #fce5d2;
+  --foil: #df927c;
+}
+.jacket[data-tone="5"] {
+  --paper: #365875;
+  --ink: #fcf1d8;
+  --foil: #b7d3de;
+}
+.jacket[data-tone="6"] {
+  --paper: #eee0ba;
+  --ink: #173b39;
+  --foil: #b5402d;
+}
+.lettering {
+  position: absolute;
+  inset: 5%;
+  border: 1px solid color-mix(in srgb, var(--ink) 57%, transparent);
+  padding: 10% 5%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  line-height: 1.04;
+  gap: 8cqw;
+  overflow: hidden;
+  background: radial-gradient(ellipse at top, #ffffff12, transparent 58%);
+}
+.lettering span {
+  font:
+    600 5cqw / 1.3 Arial,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+.lettering strong {
+  font:
+    normal 13cqw / 1.02 Georgia,
+    serif;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.04em;
+}
+.emblem {
+  margin-top: auto;
+  position: relative;
+  width: 52%;
+  aspect-ratio: 1;
+  border: 1px solid var(--foil);
+  border-radius: 50%;
+  flex: none;
+  background:
+    radial-gradient(circle at center, var(--foil) 32%, transparent 33%),
+    repeating-radial-gradient(
+      circle,
+      transparent 0 1.8cqw,
+      var(--foil) 2cqw 2.2cqw
+    );
+}
+.emblem::after {
+  content: "";
+  position: absolute;
+  inset: 43% -32%;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+  transform: rotate(-25deg);
+}
+.jacket::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    #0005,
+    #fff2 2%,
+    #0003 4%,
+    transparent 6%,
+    #fff1 10%,
+    transparent 25%
+  );
+  box-shadow: inset 0 1px 2px #ffffff38;
+}
+.jacket[data-featured][data-genre="science-fiction"] {
+  --paper: #12222d;
+  --ink: #fff1cf;
+  --foil: #ffae66;
+}
+.jacket[data-featured] .lettering strong {
+  font-size: 15cqw;
+  letter-spacing: 0.04em;
+}
+.jacket[data-featured] .lettering {
+  gap: 10cqw;
+}
+.jacket[data-featured][data-genre="science-fiction"] .emblem {
+  width: 75%;
+  background:
+    repeating-linear-gradient(0deg, #0000 0 1cqw, var(--foil) 1.3cqw 2.2cqw),
+    linear-gradient(180deg, var(--foil), #dc562a);
+}
+.lettering [data-type]::before {
+  content: attr(data-type);
+}
+
+.jacket[data-long] .lettering strong {
+  font-size: 10cqw;
+}
+.lettering strong,
+.lettering span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  flex: none;
+}
+.lettering span {
+  -webkit-line-clamp: 2;
+}
+
+.jacket[data-genre="classics"] .emblem {
+  width: 82%;
+  aspect-ratio: 1.65;
+  border: none;
+  border-radius: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--foil) 40%,
+    transparent 41%
+  );
+}
+.jacket[data-genre="classics"] .emblem::after {
+  inset: 45% 0 0;
+  border: none;
+  border-radius: 0;
+  transform: none;
+  background: repeating-radial-gradient(
+    ellipse at 80% 180%,
+    var(--paper) 0 3cqw,
+    var(--ink) 3.2cqw 3.65cqw
+  );
+}
+.jacket[data-genre="fantasy"] .emblem {
+  width: 85%;
+  aspect-ratio: 1.45;
+  border: none;
+  border-radius: 0;
+  background: linear-gradient(132deg, var(--ink) 50%, var(--foil) 50%);
+  clip-path: polygon(
+    0 100%,
+    28% 32%,
+    35% 45%,
+    52% 0,
+    68% 55%,
+    76% 34%,
+    100% 100%
+  );
+}
+.jacket[data-genre="mystery-thriller"] .emblem {
+  border-radius: 50% 50% 0 0;
+  aspect-ratio: 0.8;
+  background: repeating-radial-gradient(
+    ellipse at 50% 76%,
+    transparent 0 2cqw,
+    var(--foil) 2.2cqw 2.8cqw
+  );
+}
+.jacket[data-genre="mystery-thriller"] .emblem::after {
+  inset: 37% 33% -1%;
+  border: none;
+  transform: none;
+  border-radius: 50% 50% 0 0;
+  background: var(--ink);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 34%,
+    69% 49%,
+    99% 100%,
+    0 100%,
+    31% 49%,
+    0 34%
+  );
+}
+.jacket[data-genre="non-fiction"] .emblem {
+  border-radius: 0;
+  border: none;
+  background: repeating-conic-gradient(
+    var(--foil) 0 3deg,
+    transparent 3deg 12deg
+  );
+  transform: rotate(12deg);
+}
+.jacket[data-genre="non-fiction"] .emblem::after {
+  inset: 24%;
+  background: var(--ink);
+  border: 3cqw solid var(--paper);
+}
+
+.jacket[data-genre="fantasy"] .emblem::after {
+  display: none;
+}

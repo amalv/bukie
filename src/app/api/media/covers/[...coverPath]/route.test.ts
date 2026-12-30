@@ -30,6 +30,21 @@ describe("private cover route", () => {
     await cleanupCache();
   });
 
+  it("leaves card typography visible for missing media without caching it as a cover", async () => {
+    vi.stubEnv("MEDIA_BACKEND", "local");
+    const result = await GET(
+      new Request(
+        "http://localhost/api/media/covers/absent.webp?fallback=typeset",
+      ),
+      {
+        params: Promise.resolve({ coverPath: ["absent.webp"] }),
+      },
+    );
+    expect(result.headers.get("x-bukie-cover-fallback")).toBe("local");
+    expect(result.headers.get("cache-control")).not.toContain("immutable");
+    expect(await result.text()).toContain("<svg");
+  });
+
   it("serves a cached cover when the file exists locally", async () => {
     vi.stubEnv("MEDIA_CACHE_ENABLED", "1");
     await mkdir(cacheRoot, { recursive: true });

@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
-import { resolveBookCoverSrc, shouldUnoptimizeImage } from "@/media/covers";
+import { Jacket } from "./Jacket";
+
 import { presentAuthors, presentBibliographicMeta } from "./presentation";
 import type { WorkSummary } from "./types";
 
@@ -13,10 +13,6 @@ export function BookCard({ work, presentation = "grid" }: BookCardProps) {
   const isCompact = presentation === "compact";
   const authors = presentAuthors(work);
   const bibliographicMeta = presentBibliographicMeta(work);
-  const coverSrc = resolveBookCoverSrc(
-    work.cover?.objectKey ?? work.preferredEdition?.cover?.objectKey,
-  );
-
   return (
     <article
       className={[
@@ -33,17 +29,14 @@ export function BookCard({ work, presentation = "grid" }: BookCardProps) {
             : "w-full rounded-t-[var(--radius-md)] aspect-[2/3]",
         ].join(" ")}
       >
-        <Image
-          src={coverSrc}
-          alt=""
-          fill
-          sizes={
-            isCompact
-              ? "(min-width: 640px) 96px, 88px"
-              : "(min-width: 1280px) 16vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+        <Jacket
+          title={work.title}
+          author={authors?.full}
+          compact={isCompact}
+          genre={work.primaryCategory?.slug}
+          cover={
+            work.cover?.objectKey ?? work.preferredEdition?.cover?.objectKey
           }
-          className="absolute inset-0 block h-full w-full object-cover object-center motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-105"
-          unoptimized={shouldUnoptimizeImage(coverSrc)}
         />
       </div>
       <div
