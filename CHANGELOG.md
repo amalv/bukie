@@ -1,3 +1,17 @@
+# [0.44.0](https://github.com/amalv/bukie/compare/v0.43.1...v0.44.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* **discovery:** keep missing jackets visible across browser engines ([19f7d43](https://github.com/amalv/bukie/commit/19f7d43130783d24b5adb70a01577baabcea5356))
+* **discovery:** preserve the full artwork on taller covers ([d199244](https://github.com/amalv/bukie/commit/d1992447bd55f543f3dfbb5f435ee7d8af97e594))
+
+
+### Features
+
+* **discovery:** bring book spotlights and search to the first screen ([9c32230](https://github.com/amalv/bukie/commit/9c3223075c15998398779bd48dac1590f16e86f8))
+* **discovery:** compact book shelves and offer grid and list views ([0fafe0e](https://github.com/amalv/bukie/commit/0fafe0e48b3ff4cd3798d0600f79209d8fbbdcc0))
+
 ## [0.43.1](https://github.com/amalv/bukie/compare/v0.43.0...v0.43.1) (2026-12-30)
 
 
