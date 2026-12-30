@@ -1,7 +1,7 @@
 ## 1. Reproduce and specify
 
-- [ ] 1.1 Demonstrate the missing first-screen selection with a failing browser check.
-- [ ] 1.2 Cover BUK-153-AC01 through BUK-153-AC04 with tagged Playwright scenarios.
+- [x] 1.1 Demonstrate the missing first-screen selection with a failing browser check.
+- [x] 1.2 Cover BUK-153-AC01 through BUK-153-AC04 with tagged Playwright scenarios.
 
 ## 2. Design and implement
 
