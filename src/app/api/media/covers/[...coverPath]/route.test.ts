@@ -42,7 +42,10 @@ describe("private cover route", () => {
     );
     expect(result.headers.get("x-bukie-cover-fallback")).toBe("local");
     expect(result.headers.get("cache-control")).not.toContain("immutable");
-    expect(await result.text()).toContain("<svg");
+    expect(result.headers.get("content-type")).toBe("image/gif");
+    const image = new DataView(await result.arrayBuffer());
+    expect(image.getUint16(6, true)).toBe(1);
+    expect(image.getUint16(8, true)).toBe(1);
   });
 
   it("serves a cached cover when the file exists locally", async () => {

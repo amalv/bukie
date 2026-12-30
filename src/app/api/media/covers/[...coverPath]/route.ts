@@ -79,10 +79,14 @@ function createPlaceholderRedirect(
   // placeholder redirect for consumers without a built-in fallback.
   if (new URL(request.url).searchParams.get("fallback") === "typeset") {
     return new NextResponse(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>',
+      // A transparent GIF keeps its intrinsic 1px size even in WebKit.
+      Buffer.from(
+        "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==",
+        "base64",
+      ),
       {
         headers: {
-          "content-type": "image/svg+xml",
+          "content-type": "image/gif",
           "cache-control": FALLBACK_CACHE_CONTROL,
           "x-bukie-cover-fallback": reason,
         },

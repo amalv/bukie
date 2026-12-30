@@ -99,7 +99,22 @@ test("tall artwork fits without cropping the title or author", async ({ page }) 
   }));
   await page.goto("/");
   const artwork = page.getByTestId("featured-cover").locator("img");
-  await expect(artwork).toHaveJSProperty("naturalWidth", 160);
+  // WebKit can report rendered SVG dimensions. Its aspect ratio is stable.
+  await expect.poll(() => artwork.evaluate((img: HTMLImageElement) =>
+    img.naturalHeight / img.naturalWidth,
+  )).toBeCloseTo(2, 1);
   await expect(artwork).toHaveCSS("object-fit", "contain");
   await expect(artwork).toHaveCSS("background-color", "rgb(20, 20, 20)");
+});
+
+test("missing artwork leaves the typeset jacket visible", async ({ page }) => {
+  await page.route("**/api/media/covers/**", route => route.continue({
+    url: new URL("/api/media/covers/missing-art.webp?fallback=typeset", route.request().url()).href,
+  }));
+  await page.goto("/");
+  const jacket = page.getByTestId("featured-cover");
+  const artwork = jacket.locator("img");
+  await expect(artwork).toHaveJSProperty("naturalWidth", 1);
+  await expect(artwork).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(jacket.locator("strong")).toHaveAttribute("data-type", "Dune");
 });
