@@ -14,7 +14,7 @@ export default function Loading() {
           <div className={styles.pending} aria-hidden />
         </Container>
         <CategoryDiscovery loading />
-        <BookList loading spacing="dense" testId="new-arrivals-list" />
+        <BookList loading preview testId="new-arrivals-list" />
       </main>
     </>
   );

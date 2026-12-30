@@ -72,7 +72,7 @@ export const HOME_SECTIONS: Record<HomeSectionId, HomeSectionDefinition> = {
   },
 };
 
-export const NEW_ARRIVALS_PREVIEW_LIMIT = 6;
+export const NEW_ARRIVALS_PREVIEW_LIMIT = 8;
 
 export function categoryCatalogHref(slug: string): string {
   return catalogHref({ category: slug, sort: "title" });

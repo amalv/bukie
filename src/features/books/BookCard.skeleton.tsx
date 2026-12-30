@@ -10,7 +10,7 @@ export function BookCardSkeleton({
       aria-hidden="true"
       className={[
         "book-card-skeleton flex h-full rounded-[var(--radius-md)] border border-[color:var(--color-outline)] bg-[var(--color-surface)] shadow-[var(--elevation-1)]",
-        isCompact ? "min-h-[132px] flex-row sm:min-h-[144px]" : "flex-col",
+        isCompact ? "min-h-[99px] flex-row items-center" : "flex-col",
       ].join(" ")}
       data-presentation={presentation}
     >
@@ -18,7 +18,7 @@ export function BookCardSkeleton({
         className={[
           "shrink-0 bg-[var(--color-overlay)]",
           isCompact
-            ? "h-[132px] w-[88px] rounded-l-[var(--radius-md)] sm:h-[144px] sm:w-[96px]"
+            ? "h-[99px] w-[66px] rounded-l-[var(--radius-md)]"
             : "w-full rounded-t-[var(--radius-md)] aspect-[2/3]",
         ].join(" ")}
       />

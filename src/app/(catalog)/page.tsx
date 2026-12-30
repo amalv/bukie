@@ -158,7 +158,7 @@ export default async function Page({
                       Browse all books
                     </a>
                   }
-                  spacing="dense"
+                  preview
                   testId="new-arrivals-list"
                 />
               </section>

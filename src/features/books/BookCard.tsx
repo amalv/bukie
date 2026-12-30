@@ -17,7 +17,7 @@ export function BookCard({ work, presentation = "grid" }: BookCardProps) {
     <article
       className={[
         "group book-card relative flex h-full min-w-0 rounded-[var(--radius-md)] border border-[color:var(--color-outline)] bg-[var(--color-surface)] shadow-[var(--elevation-1)] motion-safe:transition-[box-shadow,transform,border-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-[2px] motion-safe:hover:border-[color:var(--color-primary)] motion-safe:hover:shadow-[var(--elevation-3)]",
-        isCompact ? "min-h-[132px] flex-row sm:min-h-[144px]" : "flex-col",
+        isCompact ? "min-h-[99px] flex-row items-center" : "flex-col",
       ].join(" ")}
       data-presentation={presentation}
     >
@@ -25,7 +25,7 @@ export function BookCard({ work, presentation = "grid" }: BookCardProps) {
         className={[
           "relative shrink-0 overflow-hidden bg-[var(--color-overlay)]",
           isCompact
-            ? "h-[132px] w-[88px] rounded-l-[var(--radius-md)] sm:h-[144px] sm:w-[96px]"
+            ? "h-[99px] w-[66px] rounded-l-[var(--radius-md)]"
             : "w-full rounded-t-[var(--radius-md)] aspect-[2/3]",
         ].join(" ")}
       >
@@ -45,7 +45,9 @@ export function BookCard({ work, presentation = "grid" }: BookCardProps) {
           isCompact ? "justify-center" : "",
         ].join(" ")}
       >
-        <h3 className="m-0 overflow-hidden text-left text-[var(--type-md)] leading-[var(--line-tight)] font-bold text-[var(--color-on-surface)] [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2]">
+        <h3
+          className={`m-0 text-left text-[var(--type-md)] leading-[var(--line-tight)] font-bold text-[var(--color-on-surface)] [overflow-wrap:anywhere] ${isCompact ? "" : "line-clamp-2"}`}
+        >
           <Link
             href={`/books/${work.id}`}
             aria-label={`View details for ${work.title}`}
@@ -55,7 +57,9 @@ export function BookCard({ work, presentation = "grid" }: BookCardProps) {
           </Link>
         </h3>
         {authors ? (
-          <p className="m-0 truncate text-left text-[var(--type-sm)] leading-[var(--line-normal)] text-[var(--color-on-surface)]">
+          <p
+            className={`m-0 text-left text-[var(--type-sm)] leading-[var(--line-normal)] text-[var(--color-on-surface)] [overflow-wrap:anywhere] ${isCompact ? "" : "line-clamp-2"}`}
+          >
             {authors.truncated ? (
               <>
                 <span aria-hidden="true">{authors.visible}</span>
@@ -67,7 +71,7 @@ export function BookCard({ work, presentation = "grid" }: BookCardProps) {
           </p>
         ) : null}
         {bibliographicMeta ? (
-          <p className="m-0 truncate text-left text-[var(--type-xs)] leading-[var(--line-normal)] text-[color:var(--color-on-surface)]">
+          <p className="m-0 [overflow-wrap:anywhere] text-left text-[var(--type-xs)] leading-[var(--line-normal)] text-[color:var(--color-on-surface)]">
             {bibliographicMeta}
           </p>
         ) : null}

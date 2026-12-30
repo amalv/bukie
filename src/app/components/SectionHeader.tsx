@@ -6,6 +6,7 @@ interface SectionHeaderProps {
   title: string;
   description?: string;
   context?: string;
+  summary?: React.ReactNode;
   action?: React.ReactNode;
 }
 
@@ -15,15 +16,19 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   title,
   description,
   context,
+  summary,
   action,
 }) => (
   <header className={s.sectionHeader}>
     <div className={s.sectionHeaderTop}>
-      <div className={s.sectionTitleRow}>
-        {icon}
-        <h2 className={s.sectionTitle} id={id}>
-          {title}
-        </h2>
+      <div>
+        <div className={s.sectionTitleRow}>
+          {icon}
+          <h2 className={s.sectionTitle} id={id}>
+            {title}
+          </h2>
+        </div>
+        {summary}
       </div>
       {action ? <div className={s.sectionHeaderAction}>{action}</div> : null}
     </div>

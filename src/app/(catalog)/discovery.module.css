@@ -74,11 +74,22 @@
     0 1px 3px #27190018;
 }
 .catalog article[data-presentation="grid"] > div + div {
-  padding: 14px 2px;
+  padding: 10px 0 0;
 }
 .catalog article h3 {
-  font-size: 1.04rem;
+  font-size: 1rem;
   letter-spacing: -0.015em;
+}
+.catalog article[data-presentation="grid"] h3 {
+  font-size: clamp(0.875rem, 1.1vw, 0.975rem);
+  line-height: 1.3;
+}
+.catalog article[data-presentation="grid"] p {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+.catalog article[data-presentation="grid"] p + p {
+  font-size: 0.75rem;
 }
 .catalog article p {
   color: var(--muted);

@@ -60,8 +60,8 @@ export function Jacket({
             featured
               ? "196px"
               : compact
-                ? "96px"
-                : "(min-width:1024px) 18vw, 46vw"
+                ? "66px"
+                : "(min-width: 768px) 165px, (min-width: 510px) 23vw, (min-width: 360px) 30vw, 44vw"
           }
           loading={featured ? "eager" : "lazy"}
           unoptimized={shouldUnoptimizeImage(src)}

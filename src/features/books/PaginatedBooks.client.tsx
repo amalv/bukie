@@ -5,7 +5,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BooksCount } from "@/app/components/BooksCount";
 import { SectionHeader } from "@/app/components/SectionHeader";
 import { Container } from "@/design/layout/grid";
-import { BookList } from "./BookList";
+import { BookList, type BookListProps } from "./BookList";
+import { CatalogView } from "./CatalogView";
 import {
   type CatalogQuery,
   hasCatalogFilters,
@@ -42,6 +43,9 @@ export function PaginatedBooks({
   emptyMessage,
   limit = DEFAULT_BOOKS_PAGE_SIZE,
 }: Props) {
+  const [view, setView] = useState<NonNullable<BookListProps["presentation"]>>(
+    query.q ? "compact" : "grid",
+  );
   const [items, setItems] = useState<WorkSummary[]>(initial);
   const [cursor, setCursor] = useState<string | undefined>(initialNextCursor);
   const [loading, setLoading] = useState(false);
@@ -90,15 +94,20 @@ export function PaginatedBooks({
             title={sectionTitle}
             description={description}
             context={context}
-            action={
+            summary={
               <BooksCount count={items.length} mode="shown" total={total} />
+            }
+            action={
+              items.length > 0 ? (
+                <CatalogView value={view} onChange={setView} />
+              ) : undefined
             }
           />
         </Container>
       ) : null}
       <BookList
         works={items}
-        presentation={query.q ? "compact" : "grid"}
+        presentation={view}
         q={query.q}
         emptyTitle={emptyTitle}
         emptyMessage={
