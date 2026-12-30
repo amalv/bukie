@@ -18,3 +18,7 @@ Keep public facts consistent across SQLite and PostgreSQL while preserving both 
 ## Risks / Trade-offs
 
 The two-ISBN exception adds a lookup to catalog reads. Keep it bounded to those identifiers and avoid per-book queries. Check an unrelated title with the same year, reviewed precision, a mismatched projection and pagination across undated entries. Revisit this rule when edition review becomes a general catalog feature.
+
+## PostgreSQL verification
+
+The [isolated rebuild test](https://github.com/amalv/bukie/actions/runs/52748784642/job/163260172403) reached the added-date cursor and failed before it could complete the publication-order checks. The shared query bound a JavaScript Date against the bigint cataloged_at column. Bind the existing numeric cursor value on both engines. The cursor format and sort order stay the same.

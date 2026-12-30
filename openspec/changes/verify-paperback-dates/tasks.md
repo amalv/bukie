@@ -11,3 +11,4 @@
 - [x] 2.1 Apply a shared publication rule to details, summaries, filters and publication cursors for the two ISBNs.
 - [x] 2.2 Verify scope, projection consistency, pagination and recovery of a reviewed date. Document the read rule.
 - [x] 2.3 Run strict OpenSpec validation, lint, unit checks, isolated Playwright and the acceptance checker.
+- [x] 2.4 Address the PostgreSQL cursor type failure found by the rebuild test so the job can exercise all three catalog sort orders.

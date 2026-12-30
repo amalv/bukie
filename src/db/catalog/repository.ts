@@ -372,10 +372,8 @@ export function createCatalogRepository(
             preferred.cataloged_at is null and w.id > ${idPlaceholder}
           )`);
         } else {
-          const cursorValue =
-            executor.dialect === "postgres"
-              ? new Date(params.cursor.catalogedAt)
-              : params.cursor.catalogedAt;
+          // Both schemas store cataloged_at as epoch milliseconds.
+          const cursorValue = params.cursor.catalogedAt;
           const lesserAddedPlaceholder = placeholder(values.length + 1);
           values.push(cursorValue);
           const equalAddedPlaceholder = placeholder(values.length + 1);
