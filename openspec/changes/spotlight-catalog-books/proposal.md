@@ -9,6 +9,7 @@
 - Place search and a featured work in the first screen. Let readers explore five editorial picks at their own pace.
 - Collapse advanced controls on the unfiltered homepage. Keep category links, New Arrivals, All Books and shareable filters available.
 - Use concise section copy, intentional artwork and an accessible cover fallback.
+- Show smaller jackets in the shelves and offer a list for comparing longer titles in the catalog and results.
 
 ## Capabilities
 
