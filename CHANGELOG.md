@@ -1,3 +1,11 @@
+## [0.43.1](https://github.com/amalv/bukie/compare/v0.43.0...v0.43.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **catalog:** bind added-date cursors as epoch milliseconds on postgres ([eba8f71](https://github.com/amalv/bukie/commit/eba8f71ddb0e29a28003d93cb237aa24027e0aca))
+* **catalog:** require reviewed publication dates for two disputed paperbacks ([e3cf952](https://github.com/amalv/bukie/commit/e3cf95253bad24cd1bd42270b9df69a1102c4174))
+
 # [0.43.0](https://github.com/amalv/bukie/compare/v0.42.0...v0.43.0) (2026-08-03)
 
 
