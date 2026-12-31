@@ -12,7 +12,7 @@ import type {
   LicensedDescriptionInput,
   ModelDescriptionInput,
 } from "./types";
-import { DESCRIPTION_POLICY_VERSION } from "./types";
+import { DIAGNOSTIC_DESCRIPTION_POLICY_VERSION as DESCRIPTION_POLICY_VERSION } from "./types";
 
 const CREATED_AT = Date.UTC(2026, 6, 29, 9, 0, 0);
 export const DESCRIPTION_FIXTURE_SOURCE_POLICY_VERSION =
@@ -104,6 +104,19 @@ const claimsFor = (workId: string, text: string) => {
       index < ids.length ? [ids[index]] : [ids[0], ids[1], ids[2]],
   }));
 };
+
+// The original diagnostic prose deliberately triggers a readability warning.
+// Use plain language when testing the automatic path.
+export function clearDescriptionFixture(workId: string) {
+  const record = workFixture(workId);
+  const text = [
+    `The title on the book record is ${record.title}, which is the name you can use to find it in this catalog.`,
+    `The year shown for the work is ${record.firstPublication}, and the record gives no month or day for its first release.`,
+    `Look for the book in the group marked ${record.category} to see which other titles share its shelf.`,
+    "The date belongs to the work as a whole, so check the details of the copy you have in hand for its own date.",
+  ].join(" ");
+  return { text, claims: claimsFor(workId, text) };
+}
 
 const common = (
   workId: string,

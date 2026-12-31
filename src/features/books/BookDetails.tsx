@@ -1,9 +1,9 @@
 import BookOpen from "lucide-react/dist/esm/icons/book-open.js";
 import Calendar from "lucide-react/dist/esm/icons/calendar.js";
-import User from "lucide-react/dist/esm/icons/user.js";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { resolveBookCoverSrc, shouldUnoptimizeImage } from "@/media/covers";
+import styles from "./BookDetails.module.css";
 import { editionDisplayLabel } from "./detailPresentation";
 import type { EditionSummary, WorkAuthor, WorkDetail } from "./types";
 
@@ -139,22 +139,19 @@ export function BookDetails({ work }: BookDetailsProps) {
       className="block bg-[var(--color-background)] px-[var(--spacing-2)] py-[var(--spacing-3)] text-[var(--color-on-background)] sm:px-[var(--spacing-3)] lg:py-[var(--spacing-4)]"
       aria-labelledby="book-title"
     >
-      <div className="mx-auto max-w-[1200px]">
+      <div className="mx-auto max-w-[1100px]">
         <a
           href="/"
           data-book-detail-action
-          className="mb-[var(--spacing-3)] inline-flex min-h-11 items-center rounded-[var(--radius-sm)] px-[var(--spacing-1)] text-[var(--color-on-surface)] no-underline transition-colors hover:text-[var(--color-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] motion-reduce:transition-none"
+          className="mb-4 inline-flex min-h-11 items-center rounded-[var(--radius-sm)] px-[var(--spacing-1)] text-[var(--color-on-surface)] no-underline transition-colors hover:text-[var(--color-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] motion-reduce:transition-none"
         >
           &larr; Back to catalog
         </a>
 
-        <div
-          data-book-detail-layout
-          className="grid min-w-0 grid-cols-1 items-start gap-[var(--spacing-4)] md:grid-cols-[minmax(180px,260px)_minmax(0,1fr)] lg:grid-cols-[minmax(240px,300px)_minmax(0,1fr)] lg:gap-[var(--spacing-6)]"
-        >
-          <figure className="m-0 w-full">
+        <div data-book-detail-layout className={styles.layout}>
+          <figure className={styles.jacket}>
             <div
-              className="relative mx-auto aspect-[2/3] w-full max-w-[260px] md:mx-0 lg:max-w-[300px]"
+              className={styles.frame}
               data-cover-state={cover ? "available" : "missing"}
             >
               <Image
@@ -162,9 +159,9 @@ export function BookDetails({ work }: BookDetailsProps) {
                 alt={coverAlt}
                 width={640}
                 height={960}
-                className="h-full w-full rounded-[var(--radius-md)] object-contain shadow-[var(--elevation-1)]"
+                className={styles.image}
                 unoptimized={shouldUnoptimizeImage(coverSrc)}
-                sizes="(max-width: 767px) min(70vw, 260px), (max-width: 1199px) 260px, 300px"
+                sizes="(max-width: 719px) 30vw, 282px"
               />
             </div>
             {!cover ? (
@@ -174,17 +171,13 @@ export function BookDetails({ work }: BookDetailsProps) {
             ) : null}
           </figure>
 
-          <div className="flex min-w-0 flex-col gap-[var(--spacing-3)]">
-            <header className="flex min-w-0 flex-col gap-[var(--spacing-1-5)]">
-              <h1
-                id="book-title"
-                className="m-0 text-[clamp(1.75rem,3vw,2.5rem)] leading-[var(--line-tight)] font-semibold text-[var(--color-on-surface)]"
-              >
+          <div className={styles.content}>
+            <header className={styles.identity}>
+              <h1 id="book-title" className={styles.title}>
                 {work.title}
               </h1>
               {authors ? (
-                <p className="m-0 flex items-start gap-[var(--spacing-1)] text-[var(--type-md)] text-[var(--color-on-surface)] opacity-80">
-                  <User className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+                <p className={styles.byline}>
                   <span>{authors}</span>
                 </p>
               ) : null}
@@ -198,7 +191,7 @@ export function BookDetails({ work }: BookDetailsProps) {
                       <a
                         href={`/?category=${encodeURIComponent(category.slug)}`}
                         data-book-detail-action
-                        className="inline-flex min-h-11 items-center rounded-full border border-[color:var(--color-outline)] bg-[var(--color-surface)] px-[var(--spacing-1-5)] py-[var(--spacing-0-5)] text-[var(--type-sm)] text-[var(--color-on-surface)] no-underline transition-colors hover:border-[color:var(--color-primary)] hover:text-[var(--color-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] motion-reduce:transition-none"
+                        className={styles.category}
                       >
                         {category.label}
                       </a>
@@ -216,18 +209,13 @@ export function BookDetails({ work }: BookDetailsProps) {
 
             {work.description ? (
               <section
-                className="rounded-[var(--radius-lg)] border border-[color:var(--color-outline)] bg-[var(--color-surface)] p-[var(--spacing-3)] shadow-[var(--elevation-1)] md:p-[var(--spacing-4)]"
+                className={styles.about}
                 aria-labelledby="about-book-heading"
               >
-                <h2
-                  id="about-book-heading"
-                  className="m-0 mb-[var(--spacing-2)] text-[var(--type-lg)] font-semibold"
-                >
+                <h2 id="about-book-heading" className={styles.heading}>
                   About the book
                 </h2>
-                <p className="m-0 text-[var(--type-md)] leading-[var(--line-relaxed)] text-[var(--color-on-surface)] opacity-80">
-                  {work.description}
-                </p>
+                <p className={styles.prose}>{work.description}</p>
               </section>
             ) : null}
 
@@ -235,6 +223,7 @@ export function BookDetails({ work }: BookDetailsProps) {
               <DetailSection
                 id="book-details-heading"
                 heading="Book details"
+                publisherUrl={work.publisherUrl}
                 facts={bookFacts}
               />
             ) : null}
@@ -275,25 +264,32 @@ export function BookDetails({ work }: BookDetailsProps) {
 }
 
 function DetailSection({
+  publisherUrl,
   id,
   heading,
   facts,
 }: {
   id: string;
+  publisherUrl?: string;
   heading: string;
   facts: EditionFact[];
 }) {
   return (
-    <section
-      className="rounded-[var(--radius-lg)] border border-[color:var(--color-outline)] bg-[var(--color-surface)] p-[var(--spacing-3)] shadow-[var(--elevation-1)] md:p-[var(--spacing-4)]"
-      aria-labelledby={id}
-    >
-      <h2
-        id={id}
-        className="m-0 mb-[var(--spacing-2)] text-[var(--type-lg)] font-semibold"
-      >
-        {heading}
-      </h2>
+    <section className={styles.facts} aria-labelledby={id}>
+      <div className={styles.sectionHeader}>
+        <h2 id={id} className={styles.heading}>
+          {heading}
+        </h2>
+        {publisherUrl ? (
+          <a
+            href={publisherUrl}
+            data-book-detail-action
+            className={styles.publisher}
+          >
+            View at publisher <span aria-hidden="true">↗</span>
+          </a>
+        ) : null}
+      </div>
       <DetailList facts={facts} />
     </section>
   );
@@ -301,7 +297,7 @@ function DetailSection({
 
 function DetailList({ facts }: { facts: EditionFact[] }) {
   return (
-    <dl className="m-0 grid grid-cols-1 gap-[var(--spacing-2)] sm:grid-cols-2">
+    <dl className={styles.list}>
       {facts.map((fact) => (
         <Detail key={fact.key} label={fact.label} value={fact.value} />
       ))}
@@ -312,12 +308,8 @@ function DetailList({ facts }: { facts: EditionFact[] }) {
 function Detail({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="mb-[var(--spacing-0-5)] text-[var(--type-sm)] font-semibold">
-        {label}
-      </dt>
-      <dd className="m-0 text-[var(--type-sm)] text-[var(--color-on-surface)] opacity-80 [overflow-wrap:anywhere]">
-        {value}
-      </dd>
+      <dt className={styles.label}>{label}</dt>
+      <dd className={styles.value}>{value}</dd>
     </div>
   );
 }

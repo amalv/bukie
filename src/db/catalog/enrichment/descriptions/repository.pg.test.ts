@@ -6,6 +6,7 @@ import { resolveRebuildTarget } from "../../rebuild-safety";
 import { SAMPLE_BASELINE_IMPORT_RECORDS } from "../fixtures";
 import { ENRICHMENT_SAMPLE_MANIFEST } from "../sample-manifest";
 import {
+  clearDescriptionFixture,
   DESCRIPTION_FIXTURE_ALTERNATE_TEXT,
   DESCRIPTION_FIXTURE_SOURCE_ID,
   DESCRIPTION_FIXTURE_TEXT,
@@ -27,7 +28,7 @@ import {
   rollbackDescriptionProjectionPostgres,
   transitionDescriptionCandidatePostgres,
 } from "./repository.pg";
-import { DESCRIPTION_POLICY_VERSION } from "./types";
+import { DIAGNOSTIC_DESCRIPTION_POLICY_VERSION as DESCRIPTION_POLICY_VERSION } from "./types";
 
 const isolatedUrl = process.env.CATALOG_TEST_POSTGRES_URL;
 const NOW = Date.UTC(2026, 6, 29, 12, 0, 0);
@@ -55,6 +56,7 @@ describe.skipIf(!isolatedUrl)(
       const result = await createDescriptionCandidatePostgres({
         url: target.url,
         candidate: modelDescriptionFixture(undefined, {
+          ...clearDescriptionFixture(modelDescriptionFixture().workId),
           descriptionPolicyVersion: "description-gates-2026-12-31.v2",
         }),
         queueCapacity: 0,

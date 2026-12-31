@@ -751,7 +751,7 @@ export const createDescriptionCandidatePostgres = async (input: {
           candidateId,
           previousProjectionId,
           state: "selected",
-          reasonCode: "automated_licensed_verbatim_eligible",
+          reasonCode: `automated_${input.candidate.descriptionClass}_eligible`,
           policyVersion: input.candidate.descriptionPolicyVersion,
         });
         await sql.unsafe(
@@ -764,7 +764,7 @@ export const createDescriptionCandidatePostgres = async (input: {
             input.candidate.workId,
             candidateId,
             previousProjectionId,
-            "automated_licensed_verbatim_eligible",
+            `automated_${input.candidate.descriptionClass}_eligible`,
             "system:description-gates",
             input.candidate.descriptionPolicyVersion,
             input.candidate.createdAt,

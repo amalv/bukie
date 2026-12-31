@@ -16,4 +16,4 @@
 
 ## 4. Editorial release
 
-- [ ] 4.1 Record the independent editorial decision and complete generation provenance for the exact copy before including it in a runtime import. The isolated browser fixture exercises the approved state only.
+- [x] 4.1 Apply the #158 decision to the exact manuscript and replace the simulated reviewer with the real reader path.

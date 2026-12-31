@@ -6,6 +6,10 @@ import type {
   DescriptionValidationResult,
   DescriptionWarningCode,
 } from "./types";
+import {
+  DESCRIPTION_POLICY_VERSION,
+  DIAGNOSTIC_DESCRIPTION_POLICY_VERSION,
+} from "./types";
 
 const PROMOTIONAL_PATTERNS = [
   /\b(must[- ]read|masterpiece|unforgettable|best[- ]selling)\b/i,
@@ -116,8 +120,16 @@ const add = <T extends string>(values: T[], value: T): void => {
 const isNonempty = (value: string | null | undefined): boolean =>
   Boolean(value?.trim());
 
+// Checked-in, model-assisted manuscripts are validated in memory only.
+// They are never accepted as metered provider jobs by either repository.
+type Manuscript = Omit<
+  Extract<DescriptionCandidateInput, { descriptionClass: "bukie_editorial" }>,
+  "descriptionClass"
+> & { descriptionClass: "repository_manuscript" };
+type ValidationInput = DescriptionCandidateInput | Manuscript;
+
 const provenanceRejections = (
-  input: DescriptionCandidateInput,
+  input: ValidationInput,
 ): DescriptionRejectionCode[] => {
   const result: DescriptionRejectionCode[] = [];
   if (input.descriptionClass === "licensed_verbatim") {
@@ -138,7 +150,10 @@ const provenanceRejections = (
     ) {
       add(result, "licensed_derivative_not_permitted");
     }
-  } else if (input.descriptionClass === "bukie_editorial") {
+  } else if (
+    input.descriptionClass === "bukie_editorial" ||
+    input.descriptionClass === "repository_manuscript"
+  ) {
     if (
       !isNonempty(input.editorial.editorRef) ||
       !isNonempty(input.editorial.reason) ||
@@ -169,7 +184,7 @@ const provenanceRejections = (
 };
 
 export const validateDescriptionCandidate = (input: {
-  candidate: DescriptionCandidateInput;
+  candidate: ValidationInput;
   parents: readonly DescriptionParentEvidence[];
 }): DescriptionValidationResult => {
   const { candidate } = input;
@@ -276,11 +291,17 @@ export const validateDescriptionCandidate = (input: {
   if (candidate.sensitiveContent) {
     add(warningCodes, "sensitive_content_review");
   }
-  if (candidate.descriptionClass === "model_assisted_candidate") {
-    add(warningCodes, "initial_model_review");
-  }
-  if (candidate.descriptionClass === "bukie_editorial") {
-    add(warningCodes, "editorial_review");
+  if (
+    candidate.descriptionPolicyVersion === DIAGNOSTIC_DESCRIPTION_POLICY_VERSION
+  ) {
+    if (candidate.descriptionClass === "model_assisted_candidate")
+      add(warningCodes, "initial_model_review");
+    if (candidate.descriptionClass === "bukie_editorial")
+      add(warningCodes, "editorial_review");
+  } else if (
+    candidate.descriptionPolicyVersion !== DESCRIPTION_POLICY_VERSION
+  ) {
+    add(warningCodes, "policy_version_review");
   }
 
   rejectionCodes.sort();

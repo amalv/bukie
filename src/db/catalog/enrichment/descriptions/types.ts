@@ -1,6 +1,8 @@
 import type { DescriptionClass, DescriptionDecisionState } from "../../values";
 
-export const DESCRIPTION_POLICY_VERSION = "description-gates-2026-07-29.v1";
+export const DESCRIPTION_POLICY_VERSION = "description-gates-2026-12-31.v2";
+export const DIAGNOSTIC_DESCRIPTION_POLICY_VERSION =
+  "description-gates-2026-07-29.v1";
 
 export const DESCRIPTION_REJECTION_CODES = [
   "claim_unsupported",

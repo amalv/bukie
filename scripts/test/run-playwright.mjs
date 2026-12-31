@@ -30,7 +30,7 @@ const build = spawnSync(process.execPath, [nextBin, "build"], {
 });
 if (build.status !== 0) process.exit(build.status ?? 1);
 
-// Keep simulated approvals inside the disposable Playwright build.
+// Load the regular catalogue in the disposable Playwright build.
 const catalog = spawnSync(process.execPath, ["--require", "tsx/cjs", "./scripts/test/prepare-reader-catalog.ts"], {
   env: runtimeEnv,
   stdio: "inherit",

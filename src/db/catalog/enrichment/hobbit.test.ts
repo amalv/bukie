@@ -10,9 +10,8 @@ import {
   migrateCatalogSqlite,
   openCatalogSqlite,
 } from "../sqlite-rebuild";
-import { modelDescriptionFixture } from "./descriptions/fixtures";
 import { hobbit, hobbitDraft } from "./hobbit";
-import { reviewedIntroduction } from "./introduction";
+import { decideIntroduction } from "./introduction";
 import { applyPrintReview } from "./reviewed-print";
 
 const workId = "6c05761a-fc8b-53a1-a162-0c2530655735";
@@ -122,25 +121,24 @@ it("refuses identity drift, invalid identifiers and conflicting evidence", () =>
   expect(() => applyPrintReview(baseline, hobbit)).toThrow(/baseline/);
 });
 
-it("binds independent copy review to the work and exact draft", () => {
-  const review = {
-    draft: hobbitDraft,
-    reviewer: "test:independent-reviewer",
-    model: modelDescriptionFixture().model,
-    digest: "ca7615a5654381f7578525626e0a0b2d7cf9b2e5eef718feaaa907302d9f2a67",
-  };
-  expect(reviewedIntroduction(workId, review, hobbit.retrievedAt)).toContain(
-    "They need a burglar.",
-  );
-  for (const stale of [
-    { ...review, reviewer: hobbitDraft.editor },
-    { ...review, draft: { ...hobbitDraft, sentences: [] } },
+it("ties the automated decision to the exact manuscript and withholds warnings", () => {
+  const accepted = decideIntroduction(hobbitDraft);
+  expect(accepted.state).toBe("eligible");
+  for (const flagged of [
+    { sensitiveContent: true },
+    { ambiguousIdentity: true },
   ]) {
-    expect(() =>
-      reviewedIntroduction(workId, stale, hobbit.retrievedAt),
-    ).toThrow(/review/);
+    const held = decideIntroduction({ ...hobbitDraft, ...flagged });
+    expect(held.state).toBe("review_required");
+    expect(held).not.toHaveProperty("text");
+    expect(held.digest).not.toBe(accepted.digest);
   }
-  expect(() =>
-    reviewedIntroduction("unrelated-work", review, hobbit.retrievedAt),
-  ).toThrow(/review/);
+  for (const key of ["withdrawn", "conflict"]) {
+    const rejected = decideIntroduction({
+      ...hobbitDraft,
+      notes: hobbitDraft.notes.map((note) => ({ ...note, [key]: true })),
+    });
+    expect(rejected.state).toBe("rejected");
+    expect(rejected).not.toHaveProperty("text");
+  }
 });

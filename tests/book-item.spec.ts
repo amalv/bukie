@@ -102,7 +102,7 @@ test.describe("Book item page", () => {
     await expect(details.getByText("9780441172719")).toBeVisible();
     await expect(details.getByText("Published", { exact: true })).toHaveCount(0);
     await expect(details).not.toContainText("1965");
-    await expect(page.getByText(/^First published/i)).toHaveCount(0);
+    await expect(page.getByText('First published 1965')).toBeVisible();
     await expect(page.getByText("ISBN-13", { exact: true })).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Science Fiction" }),
@@ -122,7 +122,7 @@ test.describe("Book item page", () => {
       author: ["Frank Herbert"],
       genre: ["Science Fiction"],
     });
-    expect(jsonLd).not.toHaveProperty("datePublished");
+    expect(jsonLd.datePublished).toBe("1965");
     expect(jsonLd.workExample[0].isbn).toContain("9780441172719");
     expect(jsonLd.workExample[0]).not.toHaveProperty("datePublished");
     expect(JSON.stringify(jsonLd)).not.toMatch(/rating|popularity|trending/i);

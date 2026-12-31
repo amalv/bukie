@@ -1,60 +1,52 @@
 import { hashCanonicalJson } from "../identity";
-import {
-  DESCRIPTION_POLICY_VERSION,
-  type ModelDescriptionInput,
-} from "./descriptions/types";
+import { DESCRIPTION_POLICY_VERSION } from "./descriptions/types";
 import { validateDescriptionCandidate } from "./descriptions/validation";
 
 export type Introduction = {
   workId: string;
   revision: string;
   editor: string;
-  notes: readonly { reference: string; fact: string }[];
+  ambiguousIdentity?: boolean;
+  sensitiveContent?: boolean;
+  notes: readonly {
+    reference: string;
+    fact: string;
+    withdrawn?: boolean;
+    conflict?: boolean;
+  }[];
   sentences: readonly { text: string; notes: readonly number[] }[];
 };
 
-export type CopyReview = {
-  draft: Introduction;
-  reviewer: string;
-  digest: string;
-  model: ModelDescriptionInput["model"];
-};
-
-// Validate a proposed draft for editorial preview. This neither records a
-// decision nor makes a candidate eligible for public projection.
-export function reviewedIntroduction(
-  workId: string,
-  review: CopyReview,
-  createdAt: number,
-) {
-  const { draft, reviewer, digest } = review;
+export function decideIntroduction(draft: Introduction) {
+  const { workId } = draft;
   const policy = DESCRIPTION_POLICY_VERSION;
-  if (
-    !reviewer.trim() ||
-    reviewer === draft.editor ||
-    draft.workId !== workId ||
-    digest !== hashCanonicalJson({ draft, policy })
-  )
-    throw new Error("Missing or stale independent description review");
-  const parents = draft.notes.map(({ reference, fact }) => ({
-    id: hashCanonicalJson({ workId, reference, fact }),
-    workId,
-    entityType: "work",
-    entityId: workId,
-    fieldKey: "work.description",
-    value: fact,
-    sourceText: fact,
-    eligible: Boolean(reference.trim() && fact.trim()),
-    unresolvedConflict: false,
-  }));
+  const digest = hashCanonicalJson({ draft, policy });
+  const parents = draft.notes.map(
+    ({ reference, fact, withdrawn, conflict }) => ({
+      id: hashCanonicalJson({ workId, reference, fact }),
+      workId,
+      entityType: "work",
+      entityId: workId,
+      fieldKey: "work.description",
+      value: fact,
+      sourceText: fact,
+      eligible: !withdrawn && Boolean(reference.trim() && fact.trim()),
+      unresolvedConflict: Boolean(conflict),
+    }),
+  );
   const text = draft.sentences.map((row) => row.text).join(" ");
   const validation = validateDescriptionCandidate({
     parents,
     candidate: {
       workId,
       text,
-      createdAt,
-      descriptionClass: "model_assisted_candidate",
+      createdAt: Date.UTC(2026, 11, 31),
+      descriptionClass: "repository_manuscript",
+      editorial: {
+        editorRef: draft.editor,
+        reason: "Original model-assisted introduction for the spotlight pilot",
+        revision: draft.revision,
+      },
       sourceRecordId: digest,
       sourceRevision: draft.revision,
       sourcePolicyVersion: "bukie-editorial-2026-07-28",
@@ -63,13 +55,20 @@ export function reviewedIntroduction(
         text: row.text,
         parentObservationIds: row.notes.map((i) => parents[i]?.id ?? ""),
       })),
-      model: review.model,
+      ambiguousIdentity: draft.ambiguousIdentity,
+      sensitiveContent: draft.sensitiveContent,
       comparisonTexts: [],
     },
   });
+  const decision = {
+    policy,
+    digest,
+    actor: "system:description-gates",
+    ...validation,
+  };
   if (validation.rejectionCodes.length)
-    throw new Error(
-      `Description review refused: ${validation.rejectionCodes.join(", ")}`,
-    );
-  return text;
+    return { ...decision, state: "rejected" as const };
+  if (validation.requiresHumanReview)
+    return { ...decision, state: "review_required" as const };
+  return { ...decision, state: "eligible" as const, text };
 }

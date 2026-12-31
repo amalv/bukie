@@ -181,13 +181,54 @@ preview database is used by this workflow.
 
 ## Evidence-gated descriptions
 
-Issue #133 implements the three description classes approved by the research:
+### Editorial approval by exception
+
+Issue #158 supersedes the routine sign-off in #133 and #156. Under
+`description-gates-2026-12-31.v2`, a supported introduction with no warnings
+or rejections passes automatically. The system records its own decision.
+No person is named as a reviewer unless they actually reviewed the text.
+
+- **Accept** clear, original copy with supported claims, eligible sources,
+  a verified work identity and a clean check. No queue slot is required.
+- **Review** genuine uncertainty such as ambiguous identity, sensitive
+  subject matter, borderline readability, thin evidence, an eight-word match
+  or an unfamiliar policy version. Keep prior eligible copy while waiting.
+- **Block** unsupported claims, conflicting or withdrawn support, missing
+  required provenance, high similarity and other hard failures. Correct the
+  evidence or revise the copy before trying again.
+
+Editorial approval grants no cover rights, database write, production
+promotion or permission to merge. The July diagnostic fixtures and their
+pinned reports continue to replay v1.
+
+### Persistent candidate classes
 
 | Class | Required immutable provenance | Eligibility path |
 |---|---|---|
 | `licensed_verbatim` | exact source revision, license URL/name, attribution decision, derivative permission, source policy version | automated gates may pass exact licensed text; any warning requires review |
-| `bukie_editorial` | approved parent observations, editor, editorial reason and revision | independent reviewer approval is required |
-| `model_assisted_candidate` | every parent and claim mapping, provider-neutral model/version, prompt version, input hash, generation time/duration, tokens, cost, and policy version | every initial candidate requires human approval |
+| `bukie_editorial` | approved parent observations, editor, editorial reason and revision | automatic when clear, review warnings |
+| `model_assisted_candidate` | every parent and claim mapping, provider-neutral model/version, prompt version, input hash, generation time/duration, tokens, cost, and policy version | automatic when clear, review warnings |
+
+### Repository introductions
+
+The small reader pilot also accepts original model-assisted manuscripts
+authored directly in the repository. Record the editor, work ID, revision,
+source references, factual notes and sentence mappings. Run the same content
+checks and bind the result to the exact input and policy digest. Agent usage
+telemetry is unavailable for these manuscripts. They remain outside metered
+job accounting. Provider jobs still require complete generation metadata.
+
+For a new revision, check the notes against the cited sources, inspect
+`decideIntroduction` and record the digest in `reader-pilot.ts` only for an
+eligible decision. A warning needs editorial resolution before release.
+A changed digest, a withdrawn source or an identity mismatch suppresses the
+supplement. Remove an entry to revert it. The shared reader combines these
+records with eligible stored details without changing the database.
+Dune's publisher lists the Ace paperback on 1 September 1990. Its stored
+edition date remains suppressed under #150 pending a coordinated promotion
+for details, sorting and filters.
+
+### Historical diagnostic proof
 
 No model provider is selected or called. Tests and the diagnostic command use
 deterministic recorded fixtures under the same provider-neutral contract.
@@ -201,9 +242,8 @@ unresolved evidence conflicts, length, readability, specificity, neutral tone,
 spoilers, copying similarity, licensing, source revision, and source policy.
 For editorial and model-assisted text, every normalized candidate sentence must
 have an exact claim row with at least one parent observation; omitted or
-out-of-text claims reject with stable coverage codes. Human review judges
-whether those explicit mappings support the prose, while the deterministic
-gate prevents unmapped prose from reaching approval.
+out-of-text claims reject with stable coverage codes. The checks verify coverage and consistency. Authors must still check
+what each source supports and flag uncertain interpretations for review.
 An exact eight-word source match is only
 `copying_exact_eight_word_match`, a review warning. It is not a legal
 determination and cannot approve or reject text on its own. A distinct high
