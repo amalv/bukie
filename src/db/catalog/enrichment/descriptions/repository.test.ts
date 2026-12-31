@@ -66,6 +66,33 @@ describe("SQLite evidence-gated description repository", () => {
     rmSync(directory, { recursive: true, force: true });
   });
 
+  it("accepts clear original copy without using queue capacity and still holds warnings", () => {
+    const policy = "description-gates-2026-12-31.v2";
+    for (const candidate of [
+      modelDescriptionFixture(),
+      editorialDescriptionFixture(),
+    ]) {
+      const result = createDescriptionCandidateSqlite(raw, {
+        candidate: { ...candidate, descriptionPolicyVersion: policy },
+        queueCapacity: 0,
+      });
+      expect(result.state).toBe("eligible");
+      expect(result.queue).toBe("not_required");
+      expect(result.validation.warningCodes).toEqual([]);
+    }
+    const flagged = createDescriptionCandidateSqlite(raw, {
+      candidate: modelDescriptionFixture(
+        ENRICHMENT_SAMPLE_MANIFEST.works[2].workId,
+        { descriptionPolicyVersion: policy, sensitiveContent: true },
+      ),
+      queueCapacity: 1,
+    });
+    expect(flagged.state).toBe("review_required");
+    expect(flagged.validation.warningCodes).toContain(
+      "sensitive_content_review",
+    );
+  });
+
   it("keeps an initial model result queued until an explicit human approval", () => {
     const candidate = modelDescriptionFixture();
     const first = createDescriptionCandidateSqlite(raw, {

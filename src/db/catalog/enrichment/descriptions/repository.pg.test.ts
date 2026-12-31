@@ -40,6 +40,29 @@ const MODEL_REVIEW_POLICY = {
 describe.skipIf(!isolatedUrl)(
   "Postgres evidence-gated description lifecycle",
   () => {
+    it("accepts clear copy under the current policy with no review capacity", async () => {
+      const target = resolveRebuildTarget({
+        rawTarget: `postgres:${isolatedUrl}`,
+        confirmDisposable: true,
+        env: { NODE_ENV: "test" },
+      });
+      if (target.driver !== "postgres") throw new Error("Expected Postgres");
+      await rebuildCatalogPostgres({
+        url: target.url,
+        graph: buildCatalogImportGraph(SAMPLE_BASELINE_IMPORT_RECORDS),
+      });
+      await seedDescriptionFixturesPostgres(target.url);
+      const result = await createDescriptionCandidatePostgres({
+        url: target.url,
+        candidate: modelDescriptionFixture(undefined, {
+          descriptionPolicyVersion: "description-gates-2026-12-31.v2",
+        }),
+        queueCapacity: 0,
+      });
+      expect(result.state).toBe("eligible");
+      expect(result.queue).toBe("not_required");
+    }, 30000);
+
     it("matches SQLite lifecycle, queue, retry, rollback, and metrics behavior", async () => {
       const target = resolveRebuildTarget({
         rawTarget: `postgres:${isolatedUrl}`,
