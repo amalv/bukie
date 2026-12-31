@@ -72,6 +72,7 @@ describe("diagnostic-five promotion approval", () => {
   it("keeps Dune's date and descriptions unresolved while retaining reviewed PoC covers", () => {
     const graph = buildCatalogImportGraph(
       legacyBooksToImportRecords(baseCatalog),
+      { throughDiagnosticFive: true },
     );
     const promoted = graph.works.filter(
       (work) => work.firstPublicationDate !== null,

@@ -103,6 +103,8 @@ type IdentifierRow = {
 };
 
 type CoverRow = {
+  representative: number;
+  legacyAssetPolicy: string | Record<string, unknown> | null;
   editionId: string;
   id: string;
   objectKey: string;
@@ -608,6 +610,12 @@ export function createCatalogRepository(
 
     return {
       ...detail,
+      cover:
+        detail.cover?.rightsStatus === "legacy" &&
+        (!preferredEdition ||
+          !eligible("edition", preferredEdition.id, "edition.covers"))
+          ? undefined
+          : detail.cover,
       authors: eligible("work", detail.id, "work.authors")
         ? detail.authors
         : [],
@@ -763,6 +771,8 @@ export function createCatalogRepository(
           (values) => `
             select
               ec.edition_id as "editionId",
+              case when sr.payload_json -> 'jacket' ->> 'scope' = 'work' and sr.payload_json -> 'jacket' ->> 'objectKey' = ca.object_key then 1 else 0 end as "representative",
+              ms.asset_policy as "legacyAssetPolicy",
               ca.id as "id",
               ca.object_key as "objectKey",
               ca.media_type as "mediaType",
@@ -770,6 +780,11 @@ export function createCatalogRepository(
               ca.height as "height"
             from edition_covers ec
             join cover_assets ca on ca.id = ec.cover_asset_id
+            join metadata_sources ms on ms.id = ca.source_policy_id and ms.approval_state = 'approved'
+            left join field_resolution_heads h on h.entity_type = 'edition' and h.entity_id = ec.edition_id and h.field_key = 'edition.identifiers'
+            left join field_resolutions r on r.id = h.resolution_id
+            left join field_observations o on o.id = r.selected_observation_id and o.provenance_kind = 'curated'
+            left join source_records sr on sr.id = o.source_record_id
             where ec.edition_id in (${values})
               and ec.is_primary = true
               and ca.state = 'available'
@@ -829,9 +844,17 @@ export function createCatalogRepository(
       });
     }
 
+    const representatives = new Set<string>();
     const coversByEdition = new Map<string, EditionCover>();
     for (const row of coverRows) {
       if (coversByEdition.has(row.editionId)) continue;
+      if (row.representative) {
+        if (
+          !sourcePolicyAllowsFieldDisplay(row.legacyAssetPolicy, "work.covers")
+        )
+          continue;
+        representatives.add(row.editionId);
+      }
       coversByEdition.set(row.editionId, {
         id: row.id,
         objectKey: row.objectKey,
@@ -893,7 +916,9 @@ export function createCatalogRepository(
         publishers: publishersByEdition.get(row.id) ?? [],
         languages: languagesByEdition.get(row.id) ?? [],
         identifiers: identifiersByEdition.get(row.id) ?? [],
-        cover: coversByEdition.get(row.id),
+        cover: representatives.has(row.id)
+          ? undefined
+          : coversByEdition.get(row.id),
       };
       editionsById.set(row.id, edition);
       addToMap(editionsByWork, row.workId, edition);
@@ -904,13 +929,26 @@ export function createCatalogRepository(
       const preferredEdition = row.preferredEditionId
         ? editionsById.get(row.preferredEditionId)
         : undefined;
+      const jacket =
+        preferredEdition && representatives.has(preferredEdition.id)
+          ? coversByEdition.get(preferredEdition.id)
+          : undefined;
       const summary: WorkSummary = {
         id: row.id,
         title: row.title,
         authors: authorsByWork.get(row.id) ?? [],
         primaryCategory: categories.find((category) => category.isPrimary),
         preferredEdition,
-        cover: coversByWork.get(row.id),
+        cover:
+          coversByWork.get(row.id) ??
+          (jacket
+            ? {
+                ...jacket,
+                identityScope: "work",
+                rightsStatus: "legacy",
+                rightsCleared: false,
+              }
+            : undefined),
       };
       if (!options.includeAllEditions) return summary;
       const allEditions = editionsByWork.get(row.id) ?? [];

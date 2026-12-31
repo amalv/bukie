@@ -1,5 +1,7 @@
 import type { LegacyCatalogArtifactRecord } from "@/../artifacts/catalog/types";
 import { applyDiagnosticFivePromotionToGraph } from "./enrichment/diagnostic-five-promotion";
+import { hobbit } from "./enrichment/hobbit";
+import { applyPrintReview } from "./enrichment/reviewed-print";
 import {
   canonicalJson,
   deterministicCatalogId,
@@ -217,7 +219,10 @@ export function legacyBooksToImportRecords(
 
 export function buildCatalogImportGraph(
   inputRecords: CatalogImportRecord[],
-  options: { includeApprovedPromotions?: boolean } = {},
+  options: {
+    includeApprovedPromotions?: boolean;
+    throughDiagnosticFive?: boolean;
+  } = {},
 ): CatalogImportGraph {
   const records = [...inputRecords].sort((left, right) =>
     left.recordKey.localeCompare(right.recordKey),
@@ -949,6 +954,13 @@ export function buildCatalogImportGraph(
       canonicalJson(left).localeCompare(canonicalJson(right)),
     );
   }
+  // Append after the baseline sort so predecessor rows are inserted first.
+  if (
+    options.includeApprovedPromotions !== false &&
+    !options.throughDiagnosticFive &&
+    graph.works.some((row) => row.id === hobbit.workId)
+  )
+    applyPrintReview(graph, hobbit);
   validateCatalogImportGraph(graph);
   return graph;
 }

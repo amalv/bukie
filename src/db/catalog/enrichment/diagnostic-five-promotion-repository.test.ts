@@ -150,7 +150,10 @@ describe("diagnostic-five SQLite promotion transaction", () => {
       );
       rebuildCatalogSqlite({
         sqlitePath: deterministicPath,
-        graph: buildCatalogImportGraph(legacyBooksToImportRecords(baseCatalog)),
+        graph: buildCatalogImportGraph(
+          legacyBooksToImportRecords(baseCatalog),
+          { throughDiagnosticFive: true },
+        ),
       });
       const deterministic = openCatalogSqlite(deterministicPath);
       try {

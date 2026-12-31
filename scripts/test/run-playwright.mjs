@@ -34,6 +34,16 @@ const build = spawnSync(process.execPath, [nextBin, "build"], {
 });
 if (build.status !== 0) process.exit(build.status ?? 1);
 
+// A fresh target also prevents stale local seeds from masking catalog changes.
+for (const suffix of ["", "-journal", "-wal", "-shm"]) {
+  rmSync(runtimeEnv.BUKIE_SQLITE_PATH + suffix, { force: true });
+}
+const catalog = spawnSync(process.execPath, ["--require", "tsx/cjs", "./scripts/test/prepare-reader-catalog.ts"], {
+  env: runtimeEnv,
+  stdio: "inherit",
+});
+if (catalog.status !== 0) process.exit(catalog.status ?? 1);
+
 const server = spawn(process.execPath, [nextBin, "start", "--hostname", hostname], {
   env: runtimeEnv,
   stdio: "inherit",

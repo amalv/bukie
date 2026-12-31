@@ -60,6 +60,19 @@ describe.skipIf(!isolatedUrl)("Postgres normalized catalog rebuild", () => {
         },
       };
       const repository = createCatalogRepository(executor);
+      const hobbit = await repository.getWorkDetail(
+        "6c05761a-fc8b-53a1-a162-0c2530655735",
+      );
+      expect(hobbit).toMatchObject({
+        firstPublication: { date: "1937" },
+        preferredEdition: {
+          publication: { date: "1986-07-12" },
+          pages: 320,
+          identifiers: [{ value: "9780345339683" }],
+        },
+        cover: { identityScope: "work", rightsCleared: false },
+      });
+      expect(hobbit?.preferredEdition?.cover).toBeUndefined();
       const dune = await repository.listWorkSummaries({
         q: "Dune",
         sort: "title",

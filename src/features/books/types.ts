@@ -45,7 +45,7 @@ export type EditionCover = {
 export type WorkCover = EditionCover & {
   identityScope: "work" | "edition";
   editionId?: string;
-  rightsStatus: "cleared" | "deferred_poc";
+  rightsStatus: "cleared" | "deferred_poc" | "legacy";
   rightsCleared: boolean;
 };
 

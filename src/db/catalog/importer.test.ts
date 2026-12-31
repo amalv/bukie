@@ -19,7 +19,7 @@ describe("normalized catalog importer", () => {
     expect(catalogGraphCounts(graph)).toMatchObject({
       works: 500,
       editions: 500,
-      sourceRecords: 1014,
+      sourceRecords: 1015,
       editionCovers: 500,
       coverAssets: 505,
     });
@@ -57,7 +57,7 @@ describe("normalized catalog importer", () => {
     ).toBe(true);
   });
 
-  it("projects only the four explicitly approved first-publication observations", () => {
+  it("projects only the five explicitly approved first-publication observations", () => {
     const projected = graph.works
       .filter((work) => work.firstPublicationDate !== null)
       .map((work) => [work.preferredTitle, work.firstPublicationDate])
@@ -75,12 +75,13 @@ describe("normalized catalog importer", () => {
       graph.fieldObservations.filter(
         (observation) => observation.fieldKey === "work.first_publication_date",
       ),
-    ).toHaveLength(4);
+    ).toHaveLength(5);
     expect(projected).toEqual(
       [
         ["Born a Crime", "2016"],
         ["Faithful Place", "2010"],
         ["Moby-Dick", "1851"],
+        ["The Hobbit", "1937"],
         ["The City and the Stars", "1956"],
       ].sort(),
     );
