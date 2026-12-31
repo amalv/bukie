@@ -1,3 +1,15 @@
+# [0.45.0](https://github.com/amalv/bukie/compare/v0.44.0...v0.45.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* **catalog:** honor withdrawn jacket reviews and isolate editorial previews ([2a2a2aa](https://github.com/amalv/bukie/commit/2a2a2aad2cd43cbb630bfa87068777db9d078645))
+
+
+### Features
+
+* **catalog:** distinguish Tolkien’s work from the Del Rey paperback ([3df80ea](https://github.com/amalv/bukie/commit/3df80eafccfe14bf987dc733d4398fa3e9c02c8c))
+
 # [0.44.0](https://github.com/amalv/bukie/compare/v0.43.1...v0.44.0) (2026-12-30)
 
 
