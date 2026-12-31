@@ -8,11 +8,11 @@ const actorRef = "catalog:codex/issue-156";
 const reason =
   "Match Tolkien’s novel by work identity and the Del Rey paperback by publisher product and ISBN.";
 const workId = "6c05761a-fc8b-53a1-a162-0c2530655735";
-const recordKey = "08f00517-9028-55c7-b253-f5b7160b3e2a";
+export const hobbitRecordKey = "08f00517-9028-55c7-b253-f5b7160b3e2a";
 const editionId = deterministicCatalogId(
   "edition",
   "legacy_catalog",
-  recordKey,
+  hobbitRecordKey,
 );
 
 // Record only independently checked facts and references. No provider payloads or art.
@@ -47,7 +47,7 @@ export const hobbit = {
       "https://www.abebooks.com/9780345339683/Hobbit-Tolkien-J.R.R-0345339681/plp",
   },
   jacket: {
-    objectKey: `/covers/${recordKey}.webp`,
+    objectKey: `/covers/${hobbitRecordKey}.webp`,
     scope: "work",
     decision:
       "Existing English jacket matches the title and author. Printing unconfirmed. Retain legacy display policy only.",

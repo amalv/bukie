@@ -7,7 +7,7 @@ test("a reviewed paperback shows only the confirmed month", {
   tag: "@BUK-150-AC03",
 }, async ({ baseURL, page, request }) => {
   const localPath = path.resolve(
-    ".data/catalog-targets/playwright-runtime.sqlite",
+    ".next-playwright/playwright-runtime.sqlite",
   );
   test.skip(
     !baseURL?.startsWith("http://127.0.0.1:") ||

@@ -20,7 +20,8 @@ export type CopyReview = {
   model: ModelDescriptionInput["model"];
 };
 
-// Editorial handoff is tied to the exact copy, supporting notes, work and gate version.
+// Validate a proposed draft for editorial preview. This neither records a
+// decision nor makes a candidate eligible for public projection.
 export function reviewedIntroduction(
   workId: string,
   review: CopyReview,

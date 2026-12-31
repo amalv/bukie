@@ -103,7 +103,7 @@ type IdentifierRow = {
 };
 
 type CoverRow = {
-  representative: number;
+  representative: number | null;
   legacyAssetPolicy: string | Record<string, unknown> | null;
   editionId: string;
   id: string;
@@ -771,7 +771,19 @@ export function createCatalogRepository(
           (values) => `
             select
               ec.edition_id as "editionId",
-              case when sr.payload_json -> 'jacket' ->> 'scope' = 'work' and sr.payload_json -> 'jacket' ->> 'objectKey' = ca.object_key then 1 else 0 end as "representative",
+              (
+                select min(case
+                  when sr.state = 'active' and sl.state = 'active'
+                    and curator.approval_state = 'approved'
+                    and sr.payload_json -> 'jacket' ->> 'objectKey' = ca.object_key
+                  then 1 else 0 end)
+                from source_record_links sl
+                join source_records sr on sr.id = sl.source_record_id
+                join metadata_sources curator on curator.id = sr.source_id
+                where sl.entity_type = 'edition' and sl.entity_id = ec.edition_id
+                  and sl.match_kind = 'curated' and curator.key = 'bukie_curated'
+                  and sr.payload_json -> 'jacket' ->> 'scope' = 'work'
+              ) as "representative",
               ms.asset_policy as "legacyAssetPolicy",
               ca.id as "id",
               ca.object_key as "objectKey",
@@ -781,10 +793,6 @@ export function createCatalogRepository(
             from edition_covers ec
             join cover_assets ca on ca.id = ec.cover_asset_id
             join metadata_sources ms on ms.id = ca.source_policy_id and ms.approval_state = 'approved'
-            left join field_resolution_heads h on h.entity_type = 'edition' and h.entity_id = ec.edition_id and h.field_key = 'edition.identifiers'
-            left join field_resolutions r on r.id = h.resolution_id
-            left join field_observations o on o.id = r.selected_observation_id and o.provenance_kind = 'curated'
-            left join source_records sr on sr.id = o.source_record_id
             where ec.edition_id in (${values})
               and ec.is_primary = true
               and ca.state = 'available'
@@ -848,7 +856,10 @@ export function createCatalogRepository(
     const coversByEdition = new Map<string, EditionCover>();
     for (const row of coverRows) {
       if (coversByEdition.has(row.editionId)) continue;
-      if (row.representative) {
+      // No work-only review leaves the existing edition behavior intact.
+      // A withdrawn or mismatched review must never become an ISBN match.
+      if (row.representative === 0) continue;
+      if (row.representative === 1) {
         if (
           !sourcePolicyAllowsFieldDisplay(row.legacyAssetPolicy, "work.covers")
         )

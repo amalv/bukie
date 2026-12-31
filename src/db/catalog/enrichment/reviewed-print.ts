@@ -8,10 +8,7 @@ import { normalizeValidIsbn, parsePartialDate } from "../normalize";
 import { sourcePolicyAllowsFieldDisplay } from "../policy-eligibility";
 import type { CatalogFieldKey } from "../values";
 
-import { type CopyReview, reviewedIntroduction } from "./introduction";
-
 export type PrintReview = {
-  introduction?: CopyReview;
   revision: string;
   retrievedAt: number;
   actorRef: string;
@@ -101,11 +98,6 @@ export function applyPrintReview(
     );
   }
 
-  const copy =
-    evidence.introduction &&
-    reviewedIntroduction(workId, evidence.introduction, retrievedAt);
-  if (copy && work.description !== null)
-    throw new Error("Existing description requires a separate review");
   const sourcePolicy = source.metadataPolicy as string;
   const sourceRecordId = deterministicCatalogId(
     "source_record",
@@ -267,10 +259,6 @@ export function applyPrintReview(
     "paperback.isbn",
   );
 
-  if (copy) {
-    select("work.description", copy, "introduction");
-    work.description = copy;
-  }
   Object.assign(work, {
     firstPublicationDate: original.date,
     firstPublicationPrecision: original.precision,

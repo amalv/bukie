@@ -15,11 +15,7 @@ rmSync(testDistDir, { force: true, recursive: true });
 const runtimeEnv = {
   ...process.env,
   BUKIE_DB_DRIVER: "sqlite",
-  BUKIE_SQLITE_PATH: path.resolve(
-    ".data",
-    "catalog-targets",
-    "playwright-runtime.sqlite",
-  ),
+  BUKIE_SQLITE_PATH: path.join(testDistDir, "playwright-runtime.sqlite"),
   MEDIA_BACKEND: "local",
   MEDIA_CACHE_ENABLED: "0",
   NEXT_DIST_DIR: ".next-playwright",
@@ -34,10 +30,7 @@ const build = spawnSync(process.execPath, [nextBin, "build"], {
 });
 if (build.status !== 0) process.exit(build.status ?? 1);
 
-// A fresh target also prevents stale local seeds from masking catalog changes.
-for (const suffix of ["", "-journal", "-wal", "-shm"]) {
-  rmSync(runtimeEnv.BUKIE_SQLITE_PATH + suffix, { force: true });
-}
+// Keep simulated approvals inside the disposable Playwright build.
 const catalog = spawnSync(process.execPath, ["--require", "tsx/cjs", "./scripts/test/prepare-reader-catalog.ts"], {
   env: runtimeEnv,
   stdio: "inherit",

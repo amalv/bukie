@@ -41,6 +41,16 @@ test("read the full introduction", { tag: "@BUK-156-AC02" }, async ({
     "content",
     text,
   );
+  if (test.info().project.name === "chromium") {
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect(paragraph).toBeVisible();
+      await test.info().attach(`Editorial preview at ${width}px (fixture)`, {
+        body: await page.screenshot({ fullPage: true }),
+        contentType: "image/png",
+      });
+    }
+  }
 });
 
 test("distinguish the work and the selected paperback", {

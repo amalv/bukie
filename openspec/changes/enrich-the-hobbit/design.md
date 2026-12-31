@@ -17,3 +17,9 @@ Exercise one repeatable, evidence-backed change in the normalized catalog. Keep 
 ## Risks / Trade-offs
 
 Content drift requires another review. Rebuild a disposable target to rehearse or discard changes. A shared preview can confirm deployment and routing but cannot establish that the isolated catalog has been promoted. Keep #135 and #143 fixtures and hashes unchanged.
+
+## Review and rollout
+
+The draft and its supporting notes are visible in the PR. Model generation telemetry is unavailable for this draft. Do not infer it from fixture values. Retain the omission until there is independent review and complete evidence under the existing description policy. If necessary, regenerate with recorded provenance and review that revision.
+
+The browser runner prepares a disposable database inside the Playwright build, with a simulated reviewer and test-only model metadata. Inspect the desktop and narrow screenshots attached to BUK-156-AC02 in the Playwright report. The regular import exercises omission of the draft. The hosted preview reads the existing sparse record. A separate, authorized promotion is required to change initialized data.

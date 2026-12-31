@@ -21,6 +21,20 @@ it("keeps the original year independent of the selected paperback", async () => 
   const graph = buildCatalogImportGraph(
     legacyBooksToImportRecords(baseCatalog),
   );
+  const before = buildCatalogImportGraph(
+    legacyBooksToImportRecords(baseCatalog),
+    {
+      throughDiagnosticFive: true,
+    },
+  );
+  const unrelated = (catalog: typeof graph) => ({
+    works: catalog.works.filter((row) => row.id !== workId),
+    editions: catalog.editions.filter((row) => row.workId !== workId),
+    covers: catalog.coverAssets,
+    authors: catalog.workAuthors,
+    categories: catalog.workCategories,
+  });
+  expect(unrelated(graph)).toEqual(unrelated(before));
   const work = graph.works.find((row) => row.id === workId);
   expect(work?.firstPublicationDate).toBe("1937");
   const edition = graph.editions.find(
@@ -66,6 +80,7 @@ it("keeps the original year independent of the selected paperback", async () => 
     expect(detail?.preferredEdition?.cover).toBeUndefined();
     expect(detail?.preferredEdition?.pages).toBe(320);
     expect(detail?.description).toBeUndefined();
+    raw.exec("savepoint withdrawn");
     raw
       .prepare("update source_records set state='withdrawn' where record_key=?")
       .run(hobbit.revision);
@@ -73,6 +88,9 @@ it("keeps the original year independent of the selected paperback", async () => 
     expect(withdrawn?.preferredEdition?.pages).toBeUndefined();
     expect(withdrawn?.firstPublication).toBeUndefined();
     expect(withdrawn?.preferredEdition?.identifiers).toEqual([]);
+    expect(withdrawn?.cover).toBeUndefined();
+    expect(withdrawn?.preferredEdition?.cover).toBeUndefined();
+    raw.exec("rollback to withdrawn");
     raw
       .prepare(
         "update metadata_sources set asset_policy='{}' where key='legacy_catalog'",
