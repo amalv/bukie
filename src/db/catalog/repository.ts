@@ -103,6 +103,8 @@ type IdentifierRow = {
 };
 
 type CoverRow = {
+  representative: number | null;
+  legacyAssetPolicy: string | Record<string, unknown> | null;
   editionId: string;
   id: string;
   objectKey: string;
@@ -608,6 +610,12 @@ export function createCatalogRepository(
 
     return {
       ...detail,
+      cover:
+        detail.cover?.rightsStatus === "legacy" &&
+        (!preferredEdition ||
+          !eligible("edition", preferredEdition.id, "edition.covers"))
+          ? undefined
+          : detail.cover,
       authors: eligible("work", detail.id, "work.authors")
         ? detail.authors
         : [],
@@ -763,6 +771,20 @@ export function createCatalogRepository(
           (values) => `
             select
               ec.edition_id as "editionId",
+              (
+                select min(case
+                  when sr.state = 'active' and sl.state = 'active'
+                    and curator.approval_state = 'approved'
+                    and sr.payload_json -> 'jacket' ->> 'objectKey' = ca.object_key
+                  then 1 else 0 end)
+                from source_record_links sl
+                join source_records sr on sr.id = sl.source_record_id
+                join metadata_sources curator on curator.id = sr.source_id
+                where sl.entity_type = 'edition' and sl.entity_id = ec.edition_id
+                  and sl.match_kind = 'curated' and curator.key = 'bukie_curated'
+                  and sr.payload_json -> 'jacket' ->> 'scope' = 'work'
+              ) as "representative",
+              ms.asset_policy as "legacyAssetPolicy",
               ca.id as "id",
               ca.object_key as "objectKey",
               ca.media_type as "mediaType",
@@ -770,6 +792,7 @@ export function createCatalogRepository(
               ca.height as "height"
             from edition_covers ec
             join cover_assets ca on ca.id = ec.cover_asset_id
+            join metadata_sources ms on ms.id = ca.source_policy_id and ms.approval_state = 'approved'
             where ec.edition_id in (${values})
               and ec.is_primary = true
               and ca.state = 'available'
@@ -829,9 +852,20 @@ export function createCatalogRepository(
       });
     }
 
+    const representatives = new Set<string>();
     const coversByEdition = new Map<string, EditionCover>();
     for (const row of coverRows) {
       if (coversByEdition.has(row.editionId)) continue;
+      // No work-only review leaves the existing edition behavior intact.
+      // A withdrawn or mismatched review must never become an ISBN match.
+      if (row.representative === 0) continue;
+      if (row.representative === 1) {
+        if (
+          !sourcePolicyAllowsFieldDisplay(row.legacyAssetPolicy, "work.covers")
+        )
+          continue;
+        representatives.add(row.editionId);
+      }
       coversByEdition.set(row.editionId, {
         id: row.id,
         objectKey: row.objectKey,
@@ -893,7 +927,9 @@ export function createCatalogRepository(
         publishers: publishersByEdition.get(row.id) ?? [],
         languages: languagesByEdition.get(row.id) ?? [],
         identifiers: identifiersByEdition.get(row.id) ?? [],
-        cover: coversByEdition.get(row.id),
+        cover: representatives.has(row.id)
+          ? undefined
+          : coversByEdition.get(row.id),
       };
       editionsById.set(row.id, edition);
       addToMap(editionsByWork, row.workId, edition);
@@ -904,13 +940,26 @@ export function createCatalogRepository(
       const preferredEdition = row.preferredEditionId
         ? editionsById.get(row.preferredEditionId)
         : undefined;
+      const jacket =
+        preferredEdition && representatives.has(preferredEdition.id)
+          ? coversByEdition.get(preferredEdition.id)
+          : undefined;
       const summary: WorkSummary = {
         id: row.id,
         title: row.title,
         authors: authorsByWork.get(row.id) ?? [],
         primaryCategory: categories.find((category) => category.isPrimary),
         preferredEdition,
-        cover: coversByWork.get(row.id),
+        cover:
+          coversByWork.get(row.id) ??
+          (jacket
+            ? {
+                ...jacket,
+                identityScope: "work",
+                rightsStatus: "legacy",
+                rightsCleared: false,
+              }
+            : undefined),
       };
       if (!options.includeAllEditions) return summary;
       const allEditions = editionsByWork.get(row.id) ?? [];

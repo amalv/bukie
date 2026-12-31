@@ -282,8 +282,7 @@ test.describe("Book item page", () => {
       "Requires the isolated local Playwright catalog",
     );
     const databasePath = path.resolve(
-      ".data",
-      "catalog-targets",
+      ".next-playwright",
       "playwright-runtime.sqlite",
     );
     const database = new Database(databasePath);

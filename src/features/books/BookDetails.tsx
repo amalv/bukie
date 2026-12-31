@@ -162,7 +162,7 @@ export function BookDetails({ work }: BookDetailsProps) {
                 alt={coverAlt}
                 width={640}
                 height={960}
-                className="h-full w-full rounded-[var(--radius-md)] object-cover shadow-[var(--elevation-1)]"
+                className="h-full w-full rounded-[var(--radius-md)] object-contain shadow-[var(--elevation-1)]"
                 unoptimized={shouldUnoptimizeImage(coverSrc)}
                 sizes="(max-width: 767px) min(70vw, 260px), (max-width: 1199px) 260px, 300px"
               />
