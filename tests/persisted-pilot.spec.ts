@@ -20,7 +20,7 @@ test("compare the novel with the Ace edition and find it by publication", {
     precision: "day",
   });
   await page.goto("/?q=Dune&period=1950-1999&sort=publication");
-  await expect(page.getByText("1 of 1 books shown")).toBeVisible();
+  await expect(page.getByText("1 of 1 book shown")).toBeVisible();
 });
 
 test("withdraw the paperback date independently of the novel", {
