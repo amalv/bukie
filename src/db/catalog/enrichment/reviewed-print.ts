@@ -29,15 +29,15 @@ export type PrintReview = {
     language: { tag: string; label: string };
     languageReference: string;
   };
-  jacket: { objectKey: string; scope: "work"; decision: string };
+  inheritedYear?: string;
+  jacket: { objectKey: string; scope: "work" | "edition"; decision: string };
 };
 
 export function applyPrintReview(
   graph: CatalogImportGraph,
   evidence: PrintReview,
 ) {
-  const { revision, retrievedAt, actorRef, reason, workId, editionId } =
-    evidence;
+  const { revision, retrievedAt, workId, editionId } = evidence;
   const work = graph.works.find((row) => row.id === workId);
   const edition = graph.editions.find((row) => row.id === editionId);
   const authors = graph.workAuthors.filter((row) => row.workId === workId);
@@ -47,11 +47,13 @@ export function applyPrintReview(
   const jacket = graph.editionCovers.find(
     (row) => row.editionId === editionId && row.isPrimary,
   );
-  const source = graph.metadataSources.find(
-    (row) => row.key === "bukie_curated",
-  );
+
   const { paperback, original } = evidence;
   const isbn = normalizeValidIsbn(paperback.isbn);
+  const identifiers = graph.editionIdentifiers.filter(
+    (row) => row.editionId === editionId || row.valueNormalized === isbn?.value,
+  );
+  const priorYear = evidence.inheritedYear;
   const publication = parsePartialDate(paperback.publication.date);
   if (
     !work ||
@@ -75,21 +77,23 @@ export function applyPrintReview(
         row.objectKey === evidence.jacket.objectKey &&
         row.state === "available",
     ) ||
-    !source ||
-    source.approvalState !== "approved" ||
     isbn?.scheme !== "isbn13" ||
     publication?.precision !== "day" ||
     parsePartialDate(original.date)?.precision !== "year" ||
     !Number.isSafeInteger(paperback.pages) ||
     paperback.pages <= 0 ||
     work.firstPublicationDate !== null ||
-    edition.publicationDate !== null ||
+    edition.publicationDate !== (priorYear ?? null) ||
     edition.format !== null ||
     edition.pages !== null ||
-    graph.editionIdentifiers.some(
-      (row) =>
-        row.editionId === editionId || row.valueNormalized === isbn.value,
-    ) ||
+    (priorYear
+      ? identifiers.length !== 1 ||
+        identifiers[0].editionId !== editionId ||
+        identifiers[0].scheme !== isbn.scheme ||
+        identifiers[0].valueNormalized !== isbn.value ||
+        !identifiers[0].isPrimary ||
+        edition.publicationPrecision !== "year"
+      : identifiers.length !== 0) ||
     graph.editionLanguages.some((row) => row.editionId === editionId) ||
     graph.editionPublishers.some((row) => row.editionId === editionId)
   ) {
@@ -98,12 +102,6 @@ export function applyPrintReview(
     );
   }
 
-  const sourcePolicy = source.metadataPolicy as string;
-  const sourceRecordId = deterministicCatalogId(
-    "source_record",
-    revision,
-    hashCanonicalJson(evidence),
-  );
   const publisherId = deterministicCatalogId(
     "publisher",
     revision,
@@ -120,7 +118,109 @@ export function applyPrintReview(
   );
   if (existingLanguage && existingLanguage.label !== language.label)
     throw new Error("Conflicting language label");
-  const targets = { work: workId, edition: editionId, publisher: publisherId };
+  const select = openReview(graph, evidence, {
+    work: workId,
+    edition: editionId,
+    publisher: publisherId,
+  });
+  select(
+    "work.first_publication_date",
+    { date: original.date, precision: original.precision },
+    "original",
+  );
+  select(
+    "edition.publication_date",
+    paperback.publication,
+    "paperback.publication",
+    priorYear ? { date: priorYear, precision: "year" } : undefined,
+  );
+  select("edition.format", paperback.format, "paperback.format");
+  select("edition.pages", paperback.pages, "paperback.pages");
+  select("publisher.display_name", paperback.publisher, "paperback.publisher");
+  select(
+    "edition.publishers",
+    [{ id: publisherId, name: paperback.publisher, position: 0 }],
+    "paperback.publisher",
+  );
+  select(
+    "edition.languages",
+    [{ ...language, position: 0 }],
+    "paperback.language",
+  );
+  if (!priorYear)
+    select(
+      "edition.identifiers",
+      [
+        {
+          id: identifierId,
+          scheme: isbn.scheme,
+          value: isbn.value,
+          isPrimary: true,
+        },
+      ],
+      "paperback.isbn",
+    );
+
+  Object.assign(work, {
+    firstPublicationDate: original.date,
+    firstPublicationPrecision: original.precision,
+    firstPublicationSortDate: `${original.date}-01-01`,
+    updatedAt: retrievedAt,
+  });
+  Object.assign(edition, {
+    publicationDate: publication.value,
+    publicationPrecision: publication.precision,
+    publicationSortDate: publication.sortDate,
+    format: paperback.format,
+    pages: paperback.pages,
+    updatedAt: retrievedAt,
+  });
+  graph.publishers.push({ id: publisherId, displayName: paperback.publisher });
+  graph.editionPublishers.push({
+    editionId,
+    publisherId,
+    position: 0,
+    role: "publisher",
+  });
+  if (!existingLanguage) graph.languages.push({ ...language });
+  graph.editionLanguages.push({
+    editionId,
+    languageTag: language.tag,
+    position: 0,
+  });
+  if (!priorYear)
+    graph.editionIdentifiers.push({
+      editionId,
+      id: identifierId,
+      scheme: isbn.scheme,
+      valueNormalized: isbn.value,
+      valueDisplay: isbn.value,
+      isPrimary: true,
+    });
+}
+
+export function openReview(
+  graph: CatalogImportGraph,
+  evidence: {
+    revision: string;
+    retrievedAt: number;
+    actorRef: string;
+    reason: string;
+  },
+  targets: Partial<Record<"work" | "edition" | "publisher", string>>,
+) {
+  const { revision, retrievedAt, actorRef, reason } = evidence;
+  const source = graph.metadataSources.find(
+    (row) => row.key === "bukie_curated",
+  );
+  if (source?.approvalState !== "approved")
+    throw new Error("Unapproved review source");
+  const sourcePolicy = source.metadataPolicy as string;
+  const sourceRecordId = deterministicCatalogId(
+    "source_record",
+    revision,
+    hashCanonicalJson(evidence),
+  );
   graph.sourceRecords.push({
     id: sourceRecordId,
     sourceId: source.id,
@@ -152,9 +252,11 @@ export function applyPrintReview(
     fieldKey: CatalogFieldKey,
     value: unknown,
     sourcePath: string,
+    expectedPrior?: unknown,
   ) {
     const entityType = fieldKey.split(".")[0] as keyof typeof targets;
     const entityId = targets[entityType];
+    if (!entityId) throw new Error("Missing review target");
     const head = graph.fieldResolutionHeads.find(
       (row) =>
         row.entityId === entityId &&
@@ -164,8 +266,24 @@ export function applyPrintReview(
     const previous =
       head &&
       graph.fieldResolutions.find((row) => row.id === head.resolutionId);
+    const imported =
+      expectedPrior !== undefined &&
+      previous?.state === "present" &&
+      graph.fieldObservations.some(
+        (row) =>
+          row.id === previous.selectedObservationId &&
+          row.entityId === entityId &&
+          row.fieldKey === fieldKey &&
+          row.provenanceKind === "imported" &&
+          row.state === "active" &&
+          row.valueJson === canonicalJson(expectedPrior),
+      );
     if (
-      (head ? previous?.state !== "missing" : entityType === "edition") ||
+      (expectedPrior !== undefined
+        ? !imported
+        : head
+          ? previous?.state !== "missing"
+          : entityType === "edition" || fieldKey === "work.description") ||
       !sourcePolicyAllowsFieldDisplay(sourcePolicy, fieldKey)
     ) {
       throw new Error(`Print review refused for ${fieldKey}`);
@@ -223,75 +341,5 @@ export function applyPrintReview(
       });
   }
 
-  select(
-    "work.first_publication_date",
-    { date: original.date, precision: original.precision },
-    "original",
-  );
-  select(
-    "edition.publication_date",
-    paperback.publication,
-    "paperback.publication",
-  );
-  select("edition.format", paperback.format, "paperback.format");
-  select("edition.pages", paperback.pages, "paperback.pages");
-  select("publisher.display_name", paperback.publisher, "paperback.publisher");
-  select(
-    "edition.publishers",
-    [{ id: publisherId, name: paperback.publisher, position: 0 }],
-    "paperback.publisher",
-  );
-  select(
-    "edition.languages",
-    [{ ...language, position: 0 }],
-    "paperback.language",
-  );
-  select(
-    "edition.identifiers",
-    [
-      {
-        id: identifierId,
-        scheme: isbn.scheme,
-        value: isbn.value,
-        isPrimary: true,
-      },
-    ],
-    "paperback.isbn",
-  );
-
-  Object.assign(work, {
-    firstPublicationDate: original.date,
-    firstPublicationPrecision: original.precision,
-    firstPublicationSortDate: `${original.date}-01-01`,
-    updatedAt: retrievedAt,
-  });
-  Object.assign(edition, {
-    publicationDate: publication.value,
-    publicationPrecision: publication.precision,
-    publicationSortDate: publication.sortDate,
-    format: paperback.format,
-    pages: paperback.pages,
-    updatedAt: retrievedAt,
-  });
-  graph.publishers.push({ id: publisherId, displayName: paperback.publisher });
-  graph.editionPublishers.push({
-    editionId,
-    publisherId,
-    position: 0,
-    role: "publisher",
-  });
-  if (!existingLanguage) graph.languages.push({ ...language });
-  graph.editionLanguages.push({
-    editionId,
-    languageTag: language.tag,
-    position: 0,
-  });
-  graph.editionIdentifiers.push({
-    editionId,
-    id: identifierId,
-    scheme: isbn.scheme,
-    valueNormalized: isbn.value,
-    valueDisplay: isbn.value,
-    isPrimary: true,
-  });
+  return select;
 }

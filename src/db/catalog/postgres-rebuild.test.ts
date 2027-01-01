@@ -1,6 +1,7 @@
 import postgres from "postgres";
 import { describe, expect, it } from "vitest";
 import baseCatalog from "@/../artifacts/catalog";
+import { persistPilot } from "./enrichment/persist-pilot";
 import {
   buildCatalogImportGraph,
   legacyBooksToImportRecords,
@@ -35,6 +36,24 @@ describe.skipIf(!isolatedUrl)("Postgres normalized catalog rebuild", () => {
     await rebuildCatalogPostgres({ url: target.url, graph });
     const second = await catalogPostgresSnapshot(target.url);
     expect(second.hash).toBe(first.hash);
+
+    const previous = buildCatalogImportGraph(
+      legacyBooksToImportRecords(baseCatalog),
+      { throughDiagnosticFive: true },
+    );
+    await rebuildCatalogPostgres({ url: target.url, graph: previous });
+    const pilot = {
+      rawTarget: `postgres:${target.url}`,
+      confirmDisposable: true,
+    };
+    await expect(persistPilot(pilot)).resolves.toBe("would-update");
+    await expect(persistPilot({ ...pilot, apply: true })).resolves.toBe(
+      "updated",
+    );
+    await expect(persistPilot({ ...pilot, apply: true })).resolves.toBe(
+      "current",
+    );
+    expect((await catalogPostgresSnapshot(target.url)).hash).toBe(first.hash);
     expect(second.tables.works).toHaveLength(500);
     expect(second.tables.editions).toHaveLength(500);
 
@@ -130,9 +149,12 @@ describe.skipIf(!isolatedUrl)("Postgres normalized catalog rebuild", () => {
         },
         limit: 10,
       });
-      expect(dune[0].preferredEdition?.publication).toBeUndefined();
-      expect(detail?.preferredEdition?.publication).toBeUndefined();
-      expect(combined).toMatchObject({ total: 0, items: [] });
+      expect(dune[0].preferredEdition?.publication?.date).toBe("1990-09-01");
+      expect(detail?.preferredEdition?.publication?.date).toBe("1990-09-01");
+      expect(detail?.preferredEdition?.pages).toBe(896);
+      expect(detail?.description).toContain("Paul Atreides");
+      expect(hobbit?.description).toContain("They need a burglar.");
+      expect(combined).toMatchObject({ total: 1, items: [{ id: detail?.id }] });
       const confirmed = await repository.listWorkSummaries({
         q: "Neuromancer",
         period: "1950-1999",

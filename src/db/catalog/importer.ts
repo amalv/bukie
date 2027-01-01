@@ -1,7 +1,8 @@
 import type { LegacyCatalogArtifactRecord } from "@/../artifacts/catalog/types";
 import { applyDiagnosticFivePromotionToGraph } from "./enrichment/diagnostic-five-promotion";
 import { hobbit } from "./enrichment/hobbit";
-import { applyPrintReview } from "./enrichment/reviewed-print";
+import { pilotSelections } from "./enrichment/reader-pilot";
+import { applyPrintReview, openReview } from "./enrichment/reviewed-print";
 import {
   canonicalJson,
   deterministicCatalogId,
@@ -957,10 +958,41 @@ export function buildCatalogImportGraph(
   // Append after the baseline sort so predecessor rows are inserted first.
   if (
     options.includeApprovedPromotions !== false &&
-    !options.throughDiagnosticFive &&
-    graph.works.some((row) => row.id === hobbit.workId)
-  )
-    applyPrintReview(graph, hobbit);
+    !options.throughDiagnosticFive
+  ) {
+    // The release is atomic. Partial provider samples keep their previous
+    // baseline, including the independent Hobbit print review from #156.
+    const complete = pilotSelections.every(({ record }) =>
+      graph.works.some((row) => row.id === record.workId),
+    );
+    if (!complete && graph.works.some((row) => row.id === hobbit.workId))
+      applyPrintReview(graph, hobbit);
+    if (complete)
+      for (const entry of pilotSelections) {
+        const { record, draft, decision, prior, digest } = entry;
+        const work = graph.works.find((row) => row.id === record.workId);
+        if (!work) continue;
+        if (
+          draft.workId !== work.id ||
+          work.description !== (prior ?? null) ||
+          decision.state !== "eligible" ||
+          decision.digest !== digest
+        )
+          throw new Error("Pilot introduction or baseline changed");
+        applyPrintReview(graph, record);
+        const evidence = {
+          revision: draft.revision,
+          retrievedAt: record.retrievedAt,
+          actorRef: decision.actor,
+          reason: `${decision.policy} ${digest}`,
+          draft,
+          decision,
+        };
+        const select = openReview(graph, evidence, { work: record.workId });
+        select("work.description", decision.text, "decision.text", prior);
+        work.description = decision.text;
+      }
+  }
   validateCatalogImportGraph(graph);
   return graph;
 }

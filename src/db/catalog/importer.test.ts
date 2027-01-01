@@ -19,7 +19,7 @@ describe("normalized catalog importer", () => {
     expect(catalogGraphCounts(graph)).toMatchObject({
       works: 500,
       editions: 500,
-      sourceRecords: 1015,
+      sourceRecords: 1018,
       editionCovers: 500,
       coverAssets: 505,
     });
@@ -57,7 +57,7 @@ describe("normalized catalog importer", () => {
     ).toBe(true);
   });
 
-  it("projects only the five explicitly approved first-publication observations", () => {
+  it("projects only the six explicitly approved first-publication observations", () => {
     const projected = graph.works
       .filter((work) => work.firstPublicationDate !== null)
       .map((work) => [work.preferredTitle, work.firstPublicationDate])
@@ -75,20 +75,17 @@ describe("normalized catalog importer", () => {
       graph.fieldObservations.filter(
         (observation) => observation.fieldKey === "work.first_publication_date",
       ),
-    ).toHaveLength(5);
+    ).toHaveLength(6);
     expect(projected).toEqual(
       [
         ["Born a Crime", "2016"],
+        ["Dune", "1965"],
         ["Faithful Place", "2010"],
         ["Moby-Dick", "1851"],
         ["The Hobbit", "1937"],
         ["The City and the Stars", "1956"],
       ].sort(),
     );
-    expect(
-      graph.works.find((work) => work.preferredTitle === "Dune")
-        ?.firstPublicationDate,
-    ).toBeNull();
   });
 
   it("preserves cover object keys independently of target IDs", () => {
@@ -131,7 +128,7 @@ describe("normalized catalog importer", () => {
       descriptionHeads.filter(
         (head) => resolutionById.get(head.resolutionId)?.state === "missing",
       ),
-    ).toHaveLength(400);
+    ).toHaveLength(399);
     expect(
       graph.fieldResolutionHeads.some((row) =>
         String(row.fieldKey).startsWith("legacy."),
