@@ -1,6 +1,8 @@
+import { statSync } from "node:fs";
 import Database from "better-sqlite3";
 import postgres from "postgres";
 import books from "../../../../artifacts/catalog";
+import { getDbEnv } from "../../env";
 import { canonicalJson } from "../identity";
 import {
   buildCatalogImportGraph,
@@ -107,7 +109,11 @@ async function promote(query: Query, pg: boolean, apply: boolean) {
   }
   const current = await snapshot();
   if (!mismatch(current, desired)) return "current";
-  const before = mismatch(current, previous) ? base : previous;
+  const before = current.works.some(
+    (row) => row.id === hobbit.workId && row.firstPublicationDate !== null,
+  )
+    ? previous
+    : base;
   const drift = mismatch(current, before);
   if (drift) throw new Error(`Unexpected pilot baseline in ${drift}`);
   if (!apply) return "would-update";
@@ -199,9 +205,17 @@ export async function persistPilot(input: {
     throw new Error(
       "Pilot rehearsal requires a disposable local or test target",
     );
-  const target = resolveRebuildTarget(input);
+  const runtime = getDbEnv();
+  const target = resolveRebuildTarget({
+    ...input,
+    env: { ...process.env, DATABASE_URL: runtime.postgresUrl },
+  });
   const apply = input.apply === true;
   if (target.driver === "sqlite") {
+    const active = statSync(runtime.sqlitePath, { throwIfNoEntry: false });
+    const candidate = statSync(target.path);
+    if (active && active.dev === candidate.dev && active.ino === candidate.ino)
+      throw new Error("Cannot rehearse on the active SQLite database");
     const db = new Database(target.path, {
       fileMustExist: true,
       readonly: !apply,

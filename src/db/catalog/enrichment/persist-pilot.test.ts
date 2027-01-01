@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import baseCatalog from "../../../../artifacts/catalog";
 import {
   buildCatalogImportGraph,
@@ -106,4 +106,16 @@ it("requires a confirmed disposable target", async () => {
       apply: true,
     }),
   ).rejects.toThrow(/confirm-disposable/);
+});
+
+it("refuses the configured runtime database even under a disposable filename", async () => {
+  const { sqlitePath, input } = setup(true);
+  vi.stubEnv("BUKIE_SQLITE_PATH", sqlitePath);
+  try {
+    await expect(persistPilot({ ...input, apply: true })).rejects.toThrow(
+      /active SQLite/,
+    );
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });
