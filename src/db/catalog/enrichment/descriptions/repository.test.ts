@@ -8,6 +8,7 @@ import { openCatalogSqlite, rebuildCatalogSqlite } from "../../sqlite-rebuild";
 import { SAMPLE_BASELINE_IMPORT_RECORDS } from "../fixtures";
 import { ENRICHMENT_SAMPLE_MANIFEST } from "../sample-manifest";
 import {
+  clearDescriptionFixture,
   DESCRIPTION_FIXTURE_ALTERNATE_TEXT,
   DESCRIPTION_FIXTURE_SOURCE_ID,
   DESCRIPTION_FIXTURE_TEXT,
@@ -30,7 +31,7 @@ import {
   rollbackDescriptionProjectionSqlite,
   withdrawDescriptionCandidateSqlite,
 } from "./repository";
-import { DESCRIPTION_POLICY_VERSION } from "./types";
+import { DIAGNOSTIC_DESCRIPTION_POLICY_VERSION as DESCRIPTION_POLICY_VERSION } from "./types";
 
 const NOW = Date.UTC(2026, 6, 29, 10, 0, 0);
 const REVIEW_POLICY = {
@@ -64,6 +65,37 @@ describe("SQLite evidence-gated description repository", () => {
   afterEach(() => {
     raw.close();
     rmSync(directory, { recursive: true, force: true });
+  });
+
+  it("accepts clear original copy without using queue capacity and still holds warnings", () => {
+    const policy = "description-gates-2026-12-31.v2";
+    for (const candidate of [
+      modelDescriptionFixture(),
+      editorialDescriptionFixture(),
+    ]) {
+      const result = createDescriptionCandidateSqlite(raw, {
+        candidate: {
+          ...candidate,
+          ...clearDescriptionFixture(candidate.workId),
+          descriptionPolicyVersion: policy,
+        },
+        queueCapacity: 0,
+      });
+      expect(result.state).toBe("eligible");
+      expect(result.queue).toBe("not_required");
+      expect(result.validation.warningCodes).toEqual([]);
+    }
+    const flagged = createDescriptionCandidateSqlite(raw, {
+      candidate: modelDescriptionFixture(
+        ENRICHMENT_SAMPLE_MANIFEST.works[2].workId,
+        { descriptionPolicyVersion: policy, sensitiveContent: true },
+      ),
+      queueCapacity: 1,
+    });
+    expect(flagged.state).toBe("review_required");
+    expect(flagged.validation.warningCodes).toContain(
+      "sensitive_content_review",
+    );
   });
 
   it("keeps an initial model result queued until an explicit human approval", () => {

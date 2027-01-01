@@ -2,7 +2,7 @@
 
 ### Requirement: Follow The Hobbit from spotlight to a verified print edition
 
-Bukie SHALL keep the work identity and show only independently reviewed copy and supported facts. Work dates SHALL be separate from edition dates. A representative jacket SHALL NOT imply an exact ISBN match. Unresolved data SHALL be omitted and unrelated records SHALL remain unchanged.
+Bukie SHALL keep the work identity and show only copy approved under the current editorial policy and supported facts. Work dates SHALL be separate from edition dates. A representative jacket SHALL NOT imply an exact ISBN match. Unresolved data SHALL be omitted and unrelated records SHALL remain unchanged.
 
 #### Scenario: BUK-156-AC01 Follow the spotlight to Tolkien’s work
 

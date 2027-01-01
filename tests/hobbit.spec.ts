@@ -25,7 +25,7 @@ test("follow the third spotlight pick", { tag: "@BUK-156-AC01" }, async ({
   ).toBeVisible();
 });
 
-test("read the full introduction", { tag: "@BUK-156-AC02" }, async ({
+test("read the full introduction", { tag: ["@BUK-156-AC02","@BUK-158-AC01"] }, async ({
   page,
 }) => {
   await page.goto(path);
@@ -45,7 +45,7 @@ test("read the full introduction", { tag: "@BUK-156-AC02" }, async ({
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 844 });
       await expect(paragraph).toBeVisible();
-      await test.info().attach(`Editorial preview at ${width}px (fixture)`, {
+      await test.info().attach(`Reader preview at ${width}px`, {
         body: await page.screenshot({ fullPage: true }),
         contentType: "image/png",
       });

@@ -1,3 +1,4 @@
+import { withReaderPilot } from "@/db/catalog/enrichment/reader-pilot";
 import {
   type CatalogQueryExecutor,
   createCatalogRepository,
@@ -66,7 +67,8 @@ export async function getCatalogCategories(): Promise<CatalogCategory[]> {
 export async function findWorkById(
   id: string,
 ): Promise<WorkDetail | undefined> {
-  return (await repository()).getWorkDetail(id);
+  const work = await (await repository()).getWorkDetail(id);
+  return work && withReaderPilot(work, activeExecutor());
 }
 
 export async function getNewArrivals(limit = 24): Promise<WorkSummary[]> {

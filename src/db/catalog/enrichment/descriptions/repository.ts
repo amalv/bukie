@@ -865,7 +865,7 @@ export const createDescriptionCandidateSqlite = (
         workId: input.candidate.workId,
         candidateId,
         state: "selected",
-        reasonCode: "automated_licensed_verbatim_eligible",
+        reasonCode: `automated_${input.candidate.descriptionClass}_eligible`,
         actorRef: "system:description-gates",
         policyVersion: input.candidate.descriptionPolicyVersion,
         projectedAt: input.candidate.createdAt,

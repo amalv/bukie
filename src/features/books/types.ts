@@ -110,6 +110,7 @@ export type WorkSummary = {
 };
 
 export type WorkDetail = WorkSummary & {
+  publisherUrl?: string;
   description?: string;
   firstPublication?: {
     date: string;

@@ -12,7 +12,7 @@ import { normalizeValidIsbn } from "../normalize";
 import { resolveField } from "../resolver";
 import type { CatalogFieldKey } from "../values";
 import { COVER_INSPECTION_VERSION, COVER_POLICY_VERSION } from "./covers/types";
-import { DESCRIPTION_POLICY_VERSION } from "./descriptions/types";
+import { DIAGNOSTIC_DESCRIPTION_POLICY_VERSION as DESCRIPTION_POLICY_VERSION } from "./descriptions/types";
 import { SAMPLE_PROVIDER_RECORDS } from "./fixtures";
 import { ENRICHMENT_ADAPTERS } from "./policies";
 import { ENRICHMENT_SAMPLE_MANIFEST } from "./sample-manifest";

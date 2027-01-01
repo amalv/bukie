@@ -60,7 +60,7 @@ test("a reviewed paperback shows only the confirmed month", {
         .locator("dl > div")
         .filter({ has: page.getByText("Published", { exact: true }) });
       await expect(row.locator("dd")).toHaveText(reviewed.date);
-      await expect(page.getByText(/^First published/i)).toHaveCount(0);
+      await expect(page.getByText("First published 1965")).toBeVisible();
       const data = JSON.parse(
         (await page
           .locator('script[type="application/ld+json"]')

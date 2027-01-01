@@ -6,6 +6,7 @@ import { resolveRebuildTarget } from "../../rebuild-safety";
 import { SAMPLE_BASELINE_IMPORT_RECORDS } from "../fixtures";
 import { ENRICHMENT_SAMPLE_MANIFEST } from "../sample-manifest";
 import {
+  clearDescriptionFixture,
   DESCRIPTION_FIXTURE_ALTERNATE_TEXT,
   DESCRIPTION_FIXTURE_SOURCE_ID,
   DESCRIPTION_FIXTURE_TEXT,
@@ -27,7 +28,7 @@ import {
   rollbackDescriptionProjectionPostgres,
   transitionDescriptionCandidatePostgres,
 } from "./repository.pg";
-import { DESCRIPTION_POLICY_VERSION } from "./types";
+import { DIAGNOSTIC_DESCRIPTION_POLICY_VERSION as DESCRIPTION_POLICY_VERSION } from "./types";
 
 const isolatedUrl = process.env.CATALOG_TEST_POSTGRES_URL;
 const NOW = Date.UTC(2026, 6, 29, 12, 0, 0);
@@ -40,6 +41,30 @@ const MODEL_REVIEW_POLICY = {
 describe.skipIf(!isolatedUrl)(
   "Postgres evidence-gated description lifecycle",
   () => {
+    it("accepts clear copy under the current policy with no review capacity", async () => {
+      const target = resolveRebuildTarget({
+        rawTarget: `postgres:${isolatedUrl}`,
+        confirmDisposable: true,
+        env: { NODE_ENV: "test" },
+      });
+      if (target.driver !== "postgres") throw new Error("Expected Postgres");
+      await rebuildCatalogPostgres({
+        url: target.url,
+        graph: buildCatalogImportGraph(SAMPLE_BASELINE_IMPORT_RECORDS),
+      });
+      await seedDescriptionFixturesPostgres(target.url);
+      const result = await createDescriptionCandidatePostgres({
+        url: target.url,
+        candidate: modelDescriptionFixture(undefined, {
+          ...clearDescriptionFixture(modelDescriptionFixture().workId),
+          descriptionPolicyVersion: "description-gates-2026-12-31.v2",
+        }),
+        queueCapacity: 0,
+      });
+      expect(result.state).toBe("eligible");
+      expect(result.queue).toBe("not_required");
+    }, 30000);
+
     it("matches SQLite lifecycle, queue, retry, rollback, and metrics behavior", async () => {
       const target = resolveRebuildTarget({
         rawTarget: `postgres:${isolatedUrl}`,
