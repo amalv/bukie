@@ -1,3 +1,10 @@
+# [0.46.0](https://github.com/amalv/bukie/compare/v0.45.0...v0.46.0) (2027-01-01)
+
+
+### Features
+
+* **books:** automate clear introductions and improve Dune details ([ab506f9](https://github.com/amalv/bukie/commit/ab506f950ddfe495cf89318bf4b037beb1c07ad3))
+
 # [0.45.0](https://github.com/amalv/bukie/compare/v0.44.0...v0.45.0) (2026-12-31)
 
 
