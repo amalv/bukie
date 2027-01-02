@@ -1,3 +1,10 @@
+# [0.48.0](https://github.com/amalv/bukie/compare/v0.47.0...v0.48.0) (2027-01-02)
+
+
+### Features
+
+* **catalog:** enrich the three remaining spotlight books ([ce03b7b](https://github.com/amalv/bukie/commit/ce03b7bb03253547b53833ee33aaa168dbf5b00e))
+
 # [0.47.0](https://github.com/amalv/bukie/compare/v0.46.0...v0.47.0) (2027-01-02)
 
 
