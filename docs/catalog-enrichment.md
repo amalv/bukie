@@ -222,11 +222,36 @@ For a new revision, check the notes against the cited sources, inspect
 `decideIntroduction` and record the digest in `reader-pilot.ts` only for an
 eligible decision. A warning needs editorial resolution before release.
 A changed digest, a withdrawn source or an identity mismatch suppresses the
-supplement. Remove an entry to revert it. The shared reader combines these
-records with eligible stored details without changing the database.
-Dune's publisher lists the Ace paperback on 1 September 1990. Its stored
-edition date remains suppressed under #150 pending a coordinated promotion
-for details, sorting and filters.
+supplement. A fresh import stores the approved text, notes, automatic
+decision and prior resolution for each work. An older catalog may still
+use the read-only supplement. Removing it does not retract stored facts.
+Withdraw invalid evidence through the normal review process.
+
+### Rehearse the two-book update
+
+The novel *Dune* first appeared in 1965. [Ace](https://www.penguinrandomhouse.com/books/352036/dune-movie-tie-in-by-frank-herbert/9780441172719/)
+and [Porter Square Books](https://portersquarebooks.com/book/9780441172719)
+identify 1990-09-01 as the publication date of the paperback with ISBN
+9780441172719. Only this reviewed edition date enters the period filter,
+publication order and edition metadata. Withdrawing that observation
+removes the date while keeping the work year.
+
+Use a disposable copy of a migrated catalog. The command accepts the
+legacy pilot records, the earlier Hobbit print review or the complete
+two-book update. A mixed revision or conflicting evidence stops the run.
+For example, with a copy at `.data/catalog-targets/catalog-test.sqlite` run
+
+```sh
+bun run db:catalog:persist-pilot --target=sqlite:.data/catalog-targets/catalog-test.sqlite --confirm-disposable
+```
+
+The default is read-only. For `would-update`, repeat with `--apply` on
+the same disposable copy. Expect `updated`, then `current` on repeat.
+PostgreSQL CI uses an isolated test database and the same checks. Both
+drivers verify the results before commit and roll back on failure. Discard
+the copy to undo a successful rehearsal. Never point this command at a
+shared database. Builds and deploys do not run it. A live rollout requires
+a separate decision, backup and recovery plan.
 
 ### Historical diagnostic proof
 

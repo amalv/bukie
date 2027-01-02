@@ -73,3 +73,19 @@ export const duneDraft = {
     },
   ],
 } as const satisfies Introduction;
+
+export const dunePrint = {
+  ...dune,
+  revision: "dune-2027-01-01.v1",
+  category: "Science Fiction",
+  actorRef: "catalog:161",
+  reason:
+    "Ace and Porter Square Books identify the September 1990 paperback. The novel first appeared in 1965.",
+  original: { ...dune.original, precision: "year" },
+  jacket: {
+    objectKey: "/covers/c44b0f05-536d-4ce2-a6d5-75a2614ec119.webp",
+    scope: "edition",
+    decision: "Retain the verified edition jacket from the cover review.",
+  },
+  inheritedYear: "1965",
+} as const;

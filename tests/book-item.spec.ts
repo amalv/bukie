@@ -69,7 +69,7 @@ test.describe("Book item page", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
-  test("Dune omits its unverified edition year", { tag: "@BUK-150-AC01" }, async ({
+  test("Dune separates the novel and paperback dates", { tag: "@BUK-161-AC01" }, async ({
     baseURL,
     page,
     request,
@@ -100,7 +100,7 @@ test.describe("Book item page", () => {
     ]);
     const details = page.getByRole("region", { name: "Book details" });
     await expect(details.getByText("9780441172719")).toBeVisible();
-    await expect(details.getByText("Published", { exact: true })).toHaveCount(0);
+    await expect(details.getByText("1990-09-01", { exact: true })).toBeVisible();
     await expect(details).not.toContainText("1965");
     await expect(page.getByText('First published 1965')).toBeVisible();
     await expect(page.getByText("ISBN-13", { exact: true })).toBeVisible();
@@ -124,11 +124,11 @@ test.describe("Book item page", () => {
     });
     expect(jsonLd.datePublished).toBe("1965");
     expect(jsonLd.workExample[0].isbn).toContain("9780441172719");
-    expect(jsonLd.workExample[0]).not.toHaveProperty("datePublished");
+    expect(jsonLd.workExample[0].datePublished).toBe("1990-09-01");
     expect(JSON.stringify(jsonLd)).not.toMatch(/rating|popularity|trending/i);
   });
 
-  test("Foundation omits its unverified edition year", { tag: "@BUK-150-AC02" }, async ({
+  test("Foundation omits its unverified edition year", { tag: ["@BUK-150-AC02", "@BUK-161-AC05"] }, async ({
     baseURL, page, request,
   }) => {
     await page.goto(workUrl(baseURL, FOUNDATION_ID));

@@ -2,15 +2,15 @@ import type { DetailProvenance, WorkDetail } from "@/features/books/types";
 import { deterministicCatalogId } from "../identity";
 import { sourcePolicyAllowsFieldDisplay } from "../policy-eligibility";
 import type { CatalogQueryExecutor } from "../repository";
-import { dune, duneDraft } from "./dune";
+import { duneDraft, dunePrint } from "./dune";
 import { hobbit, hobbitDraft } from "./hobbit";
 import { decideIntroduction } from "./introduction";
 
 // Immutable per release. The digest covers policy, revision, exact prose,
 // parent links and evidence. A changed input needs a new recorded revision.
-const selections = [
+export const pilotSelections = [
   {
-    record: dune,
+    record: dunePrint,
     draft: duneDraft,
     prior: "A desert planet, a prophecy, and a struggle for spice power.",
     digest: "821a5cba1812693da09de9c4f8017cb00b40883385e27c7e00423e95110edb7e",
@@ -23,6 +23,7 @@ const selections = [
   },
 ].map(({ record, draft, prior, digest }) => ({
   record,
+  draft,
   prior,
   digest,
   decision: decideIntroduction(draft),
@@ -35,7 +36,7 @@ export async function withReaderPilot(
   work: WorkDetail,
   executor: CatalogQueryExecutor,
 ): Promise<WorkDetail> {
-  const match = selections.find(
+  const match = pilotSelections.find(
     (entry) => entry.record.workId === work.id && entry.workId === work.id,
   );
   if (!match) return work;
@@ -52,7 +53,47 @@ export async function withReaderPilot(
   }>(
     "select metadata_policy as policy from metadata_sources where key = 'bukie_curated' and approval_state = 'approved'",
   );
-  if (!source) return work;
+  if (!source) {
+    // Only the known imported predecessor may survive a source suspension.
+    // Never resurrect a withdrawn observation or an unreviewed candidate.
+    const current = work.provenance.find(
+      (row) => row.field === "work.description",
+    );
+    if (
+      !prior ||
+      work.description ||
+      current?.state !== "present" ||
+      current.evidence?.sourceKey !== "bukie_curated" ||
+      current.evidence.sourceApproval !== "suspended"
+    )
+      return work;
+    const [previous] = await executor.query<{
+      policy: string | Record<string, unknown>;
+      value: string;
+    }>(
+      `select s.metadata_policy as policy, o.value_json as value
+       from field_resolution_heads h
+       join field_resolutions r on r.id=h.resolution_id
+       join field_resolutions p on p.id=r.previous_resolution_id
+         and p.entity_id=h.entity_id and p.entity_type=h.entity_type and p.field_key=h.field_key
+       join field_observations o on o.id=p.selected_observation_id
+         and o.entity_id=h.entity_id and o.entity_type=h.entity_type and o.field_key=h.field_key
+       join source_records sr on sr.id=o.source_record_id
+       join metadata_sources s on s.id=sr.source_id
+       join source_record_links sl on sl.source_record_id=sr.id and sl.entity_type='work' and sl.entity_id=h.entity_id
+       where h.entity_id=${executor.dialect === "postgres" ? "$1" : "?"} and h.field_key='work.description'
+       and p.state='present' and o.provenance_kind='imported' and o.state='active'
+       and sr.state='active' and sl.state='active' and s.key='legacy_catalog' and s.approval_state='approved'
+       and not exists(select 1 from description_candidates where observation_id=o.id)`,
+      [work.id],
+    );
+    return previous &&
+      sourcePolicyAllowsFieldDisplay(previous.policy, "work.description") &&
+      previous.value ===
+        (executor.dialect === "postgres" ? prior : JSON.stringify(prior))
+      ? { ...work, description: prior }
+      : work;
+  }
   const allowed = (field: DetailProvenance["field"]) =>
     sourcePolicyAllowsFieldDisplay(source.policy, field);
   const result = { ...work, provenance: [...work.provenance] };

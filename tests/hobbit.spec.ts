@@ -25,7 +25,7 @@ test("follow the third spotlight pick", { tag: "@BUK-156-AC01" }, async ({
   ).toBeVisible();
 });
 
-test("read the full introduction", { tag: ["@BUK-156-AC02","@BUK-158-AC01"] }, async ({
+test("read the full introduction", { tag: ["@BUK-156-AC02", "@BUK-158-AC01", "@BUK-161-AC03"] }, async ({
   page,
 }) => {
   await page.goto(path);
@@ -34,6 +34,11 @@ test("read the full introduction", { tag: ["@BUK-156-AC02","@BUK-158-AC01"] }, a
     .locator("p");
   await expect(paragraph).toContainText("They need a burglar.");
   const text = await paragraph.innerText();
+  await page.reload();
+  await expect(paragraph).toHaveText(text);
+  const details = page.getByRole("region", { name: "Book details" });
+  await expect(details).toContainText("9780345339683");
+  await expect(details).toContainText("320 pages");
   const length = text.trim().split(/\s+/).length;
   expect(length).toBeGreaterThanOrEqual(80);
   expect(length).toBeLessThanOrEqual(140);

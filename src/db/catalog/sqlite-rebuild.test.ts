@@ -39,7 +39,7 @@ describe("SQLite normalized catalog rebuild", () => {
     expect(second.tables.works).toHaveLength(500);
     expect(second.tables.editions).toHaveLength(500);
     expect(second.tables.cover_assets).toHaveLength(505);
-    expect(second.tables.field_resolution_heads).toHaveLength(8018);
+    expect(second.tables.field_resolution_heads).toHaveLength(8020);
   }, 30_000);
 
   it("is retry-idempotent without a reset", () => {

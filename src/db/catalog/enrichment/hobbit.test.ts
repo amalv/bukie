@@ -10,6 +10,7 @@ import {
   migrateCatalogSqlite,
   openCatalogSqlite,
 } from "../sqlite-rebuild";
+import { dune } from "./dune";
 import { hobbit, hobbitDraft } from "./hobbit";
 import { decideIntroduction } from "./introduction";
 import { applyPrintReview } from "./reviewed-print";
@@ -27,12 +28,17 @@ it("keeps the original year independent of the selected paperback", async () => 
     },
   );
   const unrelated = (catalog: typeof graph) => ({
-    works: catalog.works.filter((row) => row.id !== workId),
-    editions: catalog.editions.filter((row) => row.workId !== workId),
+    works: catalog.works.filter(
+      (row) => row.id !== workId && row.id !== dune.workId,
+    ),
+    editions: catalog.editions.filter(
+      (row) => row.workId !== workId && row.workId !== dune.workId,
+    ),
     covers: catalog.coverAssets,
     authors: catalog.workAuthors,
     categories: catalog.workCategories,
   });
+  expect(unrelated(graph).works).toHaveLength(498);
   expect(unrelated(graph)).toEqual(unrelated(before));
   const work = graph.works.find((row) => row.id === workId);
   expect(work?.firstPublicationDate).toBe("1937");
@@ -49,7 +55,7 @@ it("keeps the original year independent of the selected paperback", async () => 
     graph.editionIdentifiers.find((row) => row.editionId === edition?.id)
       ?.valueNormalized,
   ).toBe("9780345339683");
-  expect(work?.description).toBeNull();
+  expect(work?.description).toContain("They need a burglar.");
   const prior = graph.fieldResolutionHeads.find(
     (h) => h.fieldKey === "edition.pages" && h.entityId === edition?.id,
   );
@@ -78,7 +84,7 @@ it("keeps the original year independent of the selected paperback", async () => 
     expect(detail?.cover?.identityScope).toBe("work");
     expect(detail?.preferredEdition?.cover).toBeUndefined();
     expect(detail?.preferredEdition?.pages).toBe(320);
-    expect(detail?.description).toBeUndefined();
+    expect(detail?.description).toBe(work?.description);
     raw.exec("savepoint withdrawn");
     raw
       .prepare("update source_records set state='withdrawn' where record_key=?")

@@ -15,6 +15,7 @@
     "db:init:pg": "bun ./scripts/db/init.pg.ts",
     "db:reset": "bun ./scripts/db/reset.ts",
     "db:reseed": "bun run db:reset && bun run db:init",
+    "db:catalog:persist-pilot": "node --require tsx/cjs ./scripts/db/persist-pilot.ts",
     "db:catalog:rebuild": "bunx tsx ./scripts/db/rebuild-catalog.ts",
     "db:catalog:enrichment-sample": "bunx tsx ./scripts/db/run-enrichment-sample.ts",
     "db:catalog:description-sample": "bunx tsx ./scripts/db/run-description-enrichment-sample.ts",
