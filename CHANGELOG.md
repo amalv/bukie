@@ -1,3 +1,15 @@
+# [0.47.0](https://github.com/amalv/bukie/compare/v0.46.0...v0.47.0) (2027-01-02)
+
+
+### Bug Fixes
+
+* **catalog:** exclude configured application databases from pilot rehearsals ([bcb19f0](https://github.com/amalv/bukie/commit/bcb19f01059081847137f0d3972fb4682ac1ebfc))
+
+
+### Features
+
+* **catalog:** persist reviewed pilot editions and approved introductions ([8471c0e](https://github.com/amalv/bukie/commit/8471c0e1ebdc16611c632b7c4cba48eb295fa6b3))
+
 # [0.46.0](https://github.com/amalv/bukie/compare/v0.45.0...v0.46.0) (2027-01-01)
 
 
