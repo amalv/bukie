@@ -14,7 +14,7 @@ persistPilot({
   confirmDisposable: values["confirm-disposable"] === true,
   apply: values.apply,
 }).then(
-  (status) => console.log(`Dune and The Hobbit — ${status}`),
+  (status) => console.log(`Spotlight books — ${status}`),
   (error) => {
     console.error(error instanceof Error ? error.message : "Pilot update failed");
     process.exitCode = 1;

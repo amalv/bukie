@@ -17,7 +17,10 @@ export type Introduction = {
   sentences: readonly { text: string; notes: readonly number[] }[];
 };
 
-export function decideIntroduction(draft: Introduction) {
+export function decideIntroduction(
+  draft: Introduction,
+  createdAt = Date.UTC(2026, 11, 31),
+) {
   const { workId } = draft;
   const policy = DESCRIPTION_POLICY_VERSION;
   const digest = hashCanonicalJson({ draft, policy });
@@ -40,7 +43,7 @@ export function decideIntroduction(draft: Introduction) {
     candidate: {
       workId,
       text,
-      createdAt: Date.UTC(2026, 11, 31),
+      createdAt,
       descriptionClass: "repository_manuscript",
       editorial: {
         editorRef: draft.editor,

@@ -119,7 +119,7 @@ test("keep the entire work jacket visible", { tag: "@BUK-156-AC05" }, async ({
   expect(data.preferredEdition).not.toHaveProperty("cover");
 });
 
-test("leave unresolved details out and keep the other spotlight books intact", {
+test("leave unresolved details out and keep unrelated books intact", {
   tag: ["@BUK-156-AC06", "@BUK-156-AC07"],
 }, async ({ page }) => {
   await page.goto(path);
@@ -131,12 +131,12 @@ test("leave unresolved details out and keep the other spotlight books intact", {
   await expect(
     page.getByRole("heading", { name: "Other editions" }),
   ).toHaveCount(0);
-  await page.goto("/books/00a218bd-3005-59cd-9c23-13efb48abe5a");
-  await expect(page.getByText("First published 1851")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Book details" })).toHaveCount(
-    0,
-  );
+  await page.goto("/books/00a01d7f-3f29-5c95-a292-c70a4e5dbb4f");
   await expect(
-    page.getByRole("heading", { name: "About the book" }),
-  ).toHaveCount(0);
+    page.getByRole("region", { name: "About the book" }),
+  ).toContainText("A sheltered city faces curiosity about the wider cosmos.");
+  await expect(page.getByText("First published 1956")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "The City and the Stars" }),
+  ).toBeVisible();
 });

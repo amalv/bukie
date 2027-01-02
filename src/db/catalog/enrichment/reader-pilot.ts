@@ -5,6 +5,7 @@ import type { CatalogQueryExecutor } from "../repository";
 import { duneDraft, dunePrint } from "./dune";
 import { hobbit, hobbitDraft } from "./hobbit";
 import { decideIntroduction } from "./introduction";
+import { remainingPicks } from "./spotlight-books";
 
 // Immutable per release. The digest covers policy, revision, exact prose,
 // parent links and evidence. A changed input needs a new recorded revision.
@@ -21,12 +22,13 @@ export const pilotSelections = [
     prior: undefined,
     digest: "75c3fbe3ffb1cb5c201bd253d91443eb1013d2f74e02da1c8e4c2b98b9a0a947",
   },
+  ...remainingPicks,
 ].map(({ record, draft, prior, digest }) => ({
   record,
   draft,
   prior,
   digest,
-  decision: decideIntroduction(draft),
+  decision: decideIntroduction(draft, record.retrievedAt),
   workId: draft.workId,
 }));
 
@@ -147,6 +149,7 @@ export async function withReaderPilot(
   }
   const original = head("work.first_publication_date");
   if (
+    !("retainWorkYear" in record) &&
     allowed("work.first_publication_date") &&
     !work.firstPublication &&
     (!original || original.state === "missing")
@@ -156,16 +159,56 @@ export async function withReaderPilot(
   }
   const ed = work.preferredEdition;
   const book = record.paperback;
+  if (ed?.id !== record.editionId) return result;
+  // Initialized databases can still have an empty edition placeholder. Only
+  // fill that exact slot. Never mix a new ISBN with any stored print fact.
+  const provisional =
+    "retainWorkYear" in record &&
+    work.firstPublication?.date === record.original.date &&
+    work.primaryCategory?.label === record.category &&
+    !ed.identifiers.length &&
+    !ed.format &&
+    !ed.pages &&
+    !ed.publication &&
+    !ed.languages.length &&
+    !ed.publishers.length &&
+    (
+      [
+        "edition.identifiers",
+        "edition.publication_date",
+        "edition.format",
+        "edition.pages",
+        "edition.languages",
+        "edition.publishers",
+      ] as const
+    ).every((field) => head(field)?.state === "missing" && allowed(field));
   if (
-    ed?.id !== record.editionId ||
-    !ed.identifiers.some(
+    !provisional &&
+    (!ed.identifiers.some(
       (i) => i.isPrimary && i.scheme === "isbn13" && i.value === book.isbn,
     ) ||
-    head("edition.identifiers")?.state !== "present" ||
-    !head("edition.identifiers")?.evidence?.eligible
+      head("edition.identifiers")?.state !== "present" ||
+      !head("edition.identifiers")?.evidence?.eligible)
   )
     return result;
   const selected = { ...ed };
+  if (provisional) {
+    selected.cover = undefined;
+    selected.identifiers = [
+      {
+        id: deterministicCatalogId(
+          "edition_identifier",
+          record.revision,
+          book.isbn,
+        ),
+        value: book.isbn,
+        displayValue: book.isbn,
+        scheme: "isbn13",
+        isPrimary: true,
+      },
+    ];
+    recordSource("edition.identifiers", book.reference);
+  }
   if (
     !ed.pages &&
     allowed("edition.pages") &&
@@ -197,7 +240,11 @@ export async function withReaderPilot(
   ) {
     selected.publishers = [
       {
-        id: deterministicCatalogId("publisher", "reader-pilot", book.publisher),
+        id: deterministicCatalogId(
+          "publisher",
+          record.revision,
+          book.publisher,
+        ),
         name: book.publisher,
         position: 0,
         role: "publisher",

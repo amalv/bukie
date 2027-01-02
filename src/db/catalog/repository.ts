@@ -180,7 +180,7 @@ function unconfirmedPaperbacks(dialect: CatalogQueryExecutor["dialect"]) {
     select i.edition_id
     from edition_identifiers i
     join editions ed on ed.id = i.edition_id
-    where i.scheme = 'isbn13' and i.value_normalized in ('9780441172719', '9780553293357')
+    where i.scheme = 'isbn13' and i.value_normalized in ('9780441172719', '9780553293357', '9780142437247', '9780143119494', '9780399588198')
       and not exists (
         select 1
         from field_resolution_heads h
@@ -776,6 +776,7 @@ export function createCatalogRepository(
                   when sr.state = 'active' and sl.state = 'active'
                     and curator.approval_state = 'approved'
                     and sr.payload_json -> 'jacket' ->> 'objectKey' = ca.object_key
+                    and sr.payload_json -> 'jacket' ->> 'projectionOnly' is null
                   then 1 else 0 end)
                 from source_record_links sl
                 join source_records sr on sr.id = sl.source_record_id

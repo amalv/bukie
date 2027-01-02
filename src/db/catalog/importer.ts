@@ -1,5 +1,8 @@
 import type { LegacyCatalogArtifactRecord } from "@/../artifacts/catalog/types";
-import { applyDiagnosticFivePromotionToGraph } from "./enrichment/diagnostic-five-promotion";
+import {
+  appendReviewedYears,
+  applyDiagnosticFivePromotionToGraph,
+} from "./enrichment/diagnostic-five-promotion";
 import { hobbit } from "./enrichment/hobbit";
 import { pilotSelections } from "./enrichment/reader-pilot";
 import { applyPrintReview, openReview } from "./enrichment/reviewed-print";
@@ -223,6 +226,7 @@ export function buildCatalogImportGraph(
   options: {
     includeApprovedPromotions?: boolean;
     throughDiagnosticFive?: boolean;
+    throughTwoBookPilot?: boolean;
   } = {},
 ): CatalogImportGraph {
   const records = [...inputRecords].sort((left, right) =>
@@ -946,8 +950,21 @@ export function buildCatalogImportGraph(
     });
   }
 
+  const byId = new Map(graph.works.map((work) => [String(work.id), work]));
+  const completeShelf = pilotSelections.every((entry) =>
+    byId.has(entry.workId),
+  );
   if (options.includeApprovedPromotions !== false) {
     applyDiagnosticFivePromotionToGraph(graph);
+    if (completeShelf && graph.works.length !== 500) {
+      const selected = new Set<string>(
+        pilotSelections.map((entry) => entry.workId),
+      );
+      appendReviewedYears(
+        graph,
+        new Map([...byId].filter(([id]) => selected.has(id))),
+      );
+    }
   }
 
   for (const key of Object.keys(graph) as Array<keyof CatalogImportGraph>) {
@@ -962,15 +979,17 @@ export function buildCatalogImportGraph(
   ) {
     // The release is atomic. Partial provider samples keep their previous
     // baseline, including the independent Hobbit print review from #156.
-    const complete = pilotSelections.every(({ record }) =>
-      graph.works.some((row) => row.id === record.workId),
-    );
+    const release =
+      completeShelf && !options.throughTwoBookPilot
+        ? pilotSelections
+        : pilotSelections.filter(({ record }) => !("retainWorkYear" in record));
+    const complete = release.every(({ record }) => byId.has(record.workId));
     if (!complete && graph.works.some((row) => row.id === hobbit.workId))
       applyPrintReview(graph, hobbit);
     if (complete)
-      for (const entry of pilotSelections) {
+      for (const entry of release) {
         const { record, draft, decision, prior, digest } = entry;
-        const work = graph.works.find((row) => row.id === record.workId);
+        const work = byId.get(record.workId);
         if (!work) continue;
         if (
           draft.workId !== work.id ||
@@ -991,6 +1010,7 @@ export function buildCatalogImportGraph(
         const select = openReview(graph, evidence, { work: record.workId });
         select("work.description", decision.text, "decision.text", prior);
         work.description = decision.text;
+        work.updatedAt = record.retrievedAt;
       }
   }
   validateCatalogImportGraph(graph);

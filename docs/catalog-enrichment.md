@@ -219,7 +219,7 @@ telemetry is unavailable for these manuscripts. They remain outside metered
 job accounting. Provider jobs still require complete generation metadata.
 
 For a new revision, check the notes against the cited sources, inspect
-`decideIntroduction` and record the digest in `reader-pilot.ts` only for an
+`decideIntroduction` and record the digest beside the corresponding pilot selection only for an
 eligible decision. A warning needs editorial resolution before release.
 A changed digest, a withdrawn source or an identity mismatch suppresses the
 supplement. A fresh import stores the approved text, notes, automatic
@@ -227,7 +227,28 @@ decision and prior resolution for each work. An older catalog may still
 use the read-only supplement. Removing it does not retract stored facts.
 Withdraw invalid evidence through the normal review process.
 
-### Rehearse the two-book update
+### Complete the five spotlight records
+
+Use the US product details for the exact paperback ISBN. Check the language
+separately. Do not copy adjacent ebook, audio, foreign-market or large-print
+metadata. In particular, keep the adult memoir separate from the adaptation
+for younger readers.
+
+| Work and reviewed year | US paperback | Publication | Pages | English language check |
+| --- | --- | --- | --- | --- |
+| Moby-Dick (1851) | [Penguin Classics 9780142437247](https://www.penguinrandomhouse.com/books/323502/moby-dick-by-herman-melville/9780142437247/) | 2002-12-31 | 720 | [Bookshop](https://uk.bookshop.org/p/books/moby-dick-or-the-whale-herman-melville/debcf8657fdd20d2?ean=9780142437247) |
+| Faithful Place (2010) | [Penguin Books 9780143119494](https://www.penguinrandomhouse.com/books/304337/faithful-place-by-tana-french/9780143119494/) | 2011-06-28 | 416 | [Bookshop](https://bookshop.org/p/books/faithful-place-a-novel-tana-french/d41baa24032efb4b?ean=9780143119494) |
+| Born a Crime (2016) | [One World 9780399588198](https://www.penguinrandomhouse.com/books/537515/born-a-crime-by-trevor-noah/9780399588198/) | 2019-02-12 | 336 | [The Book Company](https://www.thebookco.com/born-a-crime-stories-from-a-south-african-childhood-9780399588198/) |
+
+The three selections in `spotlight-books.ts` keep the existing #143 year
+decisions and representative jackets. No new jacket rights are asserted.
+The [publisher’s series list](https://www.penguinrandomhouse.com/series/MSQ/dublin-murder-squad/)
+places *Faithful Place* third. Its introduction gives that context.
+On an initialized catalog the reader may fill an exact empty paperback
+slot from the reviewed selection. Publication dates appear only after
+storage so that filtering and the reader agree.
+
+### Rehearse the spotlight update
 
 The novel *Dune* first appeared in 1965. [Ace](https://www.penguinrandomhouse.com/books/352036/dune-movie-tie-in-by-frank-herbert/9780441172719/)
 and [Porter Square Books](https://portersquarebooks.com/book/9780441172719)
@@ -237,8 +258,9 @@ publication order and edition metadata. Withdrawing that observation
 removes the date while keeping the work year.
 
 Use a disposable copy of a migrated catalog. The command accepts the
-legacy pilot records, the earlier Hobbit print review or the complete
-two-book update. A mixed revision or conflicting evidence stops the run.
+reviewed #143 baseline, the earlier Hobbit print review, the two-book
+release or all five updated records. A mixed revision or conflicting
+evidence stops the run.
 For example, with a copy at `.data/catalog-targets/catalog-test.sqlite` run
 
 ```sh
