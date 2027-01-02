@@ -373,8 +373,6 @@ export const applyDiagnosticFivePromotionToGraph = (
   // This reviewed input belongs only to the complete deterministic artifact.
   // Small fixtures and isolated enrichment targets must remain pre-promotion.
   if (graph.works.length !== 500) return;
-  const rows = promotionEvidenceRows();
-  assertPromotionEvidenceEligibility(rows);
   const diagnosticWorks = new Map(
     graph.works
       .filter((work) =>
@@ -390,11 +388,29 @@ export const applyDiagnosticFivePromotionToGraph = (
       "Catalog promotion refused: diagnostic-five scope is incomplete",
     );
   }
+  appendReviewedYears(graph, diagnosticWorks);
+  applyDiagnosticFiveCoverPromotionToGraph(graph);
+  for (const key of Object.keys(graph) as Array<keyof CatalogImportGraph>) {
+    graph[key].sort((left, right) =>
+      canonicalJson(left).localeCompare(canonicalJson(right)),
+    );
+  }
+  validateCatalogImportGraph(graph);
+};
+
+// Reproduce the original #143 evidence (including predecessor IDs) for the
+// exact subset used by the disposable spotlight rehearsal.
+export function appendReviewedYears(
+  graph: CatalogImportGraph,
+  diagnosticWorks: Map<string, Record<string, unknown>>,
+) {
+  const rows = promotionEvidenceRows();
+  assertPromotionEvidenceEligibility(rows);
   graph.metadataSources.push(rows.metadataSource);
   for (const entry of rows.entries) {
     const work = diagnosticWorks.get(entry.proposal.workId);
+    if (!work) continue;
     if (
-      !work ||
       work.preferredTitle !== entry.proposal.title ||
       work.sortTitle !== normalizeSortText(entry.proposal.title) ||
       work.firstPublicationDate !== null
@@ -475,11 +491,4 @@ export const applyDiagnosticFivePromotionToGraph = (
     work.firstPublicationSortDate = `${entry.proposal.value.date}-01-01`;
     work.updatedAt = PROMOTED_AT;
   }
-  applyDiagnosticFiveCoverPromotionToGraph(graph);
-  for (const key of Object.keys(graph) as Array<keyof CatalogImportGraph>) {
-    graph[key].sort((left, right) =>
-      canonicalJson(left).localeCompare(canonicalJson(right)),
-    );
-  }
-  validateCatalogImportGraph(graph);
-};
+}

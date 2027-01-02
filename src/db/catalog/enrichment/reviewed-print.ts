@@ -30,6 +30,7 @@ export type PrintReview = {
     languageReference: string;
   };
   inheritedYear?: string;
+  retainWorkYear?: boolean;
   jacket: { objectKey: string; scope: "work" | "edition"; decision: string };
 };
 
@@ -82,7 +83,10 @@ export function applyPrintReview(
     parsePartialDate(original.date)?.precision !== "year" ||
     !Number.isSafeInteger(paperback.pages) ||
     paperback.pages <= 0 ||
-    work.firstPublicationDate !== null ||
+    (evidence.retainWorkYear
+      ? work.firstPublicationDate !== original.date ||
+        work.firstPublicationPrecision !== original.precision
+      : work.firstPublicationDate !== null) ||
     edition.publicationDate !== (priorYear ?? null) ||
     edition.format !== null ||
     edition.pages !== null ||
@@ -123,11 +127,12 @@ export function applyPrintReview(
     edition: editionId,
     publisher: publisherId,
   });
-  select(
-    "work.first_publication_date",
-    { date: original.date, precision: original.precision },
-    "original",
-  );
+  if (!evidence.retainWorkYear)
+    select(
+      "work.first_publication_date",
+      { date: original.date, precision: original.precision },
+      "original",
+    );
   select(
     "edition.publication_date",
     paperback.publication,
@@ -161,12 +166,13 @@ export function applyPrintReview(
       "paperback.isbn",
     );
 
-  Object.assign(work, {
-    firstPublicationDate: original.date,
-    firstPublicationPrecision: original.precision,
-    firstPublicationSortDate: `${original.date}-01-01`,
-    updatedAt: retrievedAt,
-  });
+  if (!evidence.retainWorkYear)
+    Object.assign(work, {
+      firstPublicationDate: original.date,
+      firstPublicationPrecision: original.precision,
+      firstPublicationSortDate: `${original.date}-01-01`,
+      updatedAt: retrievedAt,
+    });
   Object.assign(edition, {
     publicationDate: publication.value,
     publicationPrecision: publication.precision,

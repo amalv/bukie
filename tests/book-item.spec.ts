@@ -4,7 +4,6 @@ import { expect, test } from "@playwright/test";
 
 const DUNE_ID = "7adeda04-34e2-5a7d-a101-de0578138b29";
 const FOUNDATION_ID = "c6598f08-1978-5dca-9165-9b12c0255372";
-const PARTIAL_ID = "00a218bd-3005-59cd-9c23-13efb48abe5a";
 
 function workUrl(baseURL: string | undefined, id: string): string {
   if (!baseURL) throw new Error("Playwright baseURL is required");
@@ -143,44 +142,6 @@ test.describe("Book item page", () => {
     const detail = await response.json();
     expect(detail.preferredEdition).not.toHaveProperty("publication");
     expect(detail.editions[0]).not.toHaveProperty("publication");
-  });
-
-  test("Moby-Dick shows only the work date", { tag: "@BUK-145-AC01" }, async ({
-    baseURL,
-    page,
-  }) => {
-    await page.goto(workUrl(baseURL, PARTIAL_ID), {
-      waitUntil: "domcontentloaded",
-    });
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Moby-Dick" }),
-    ).toBeVisible();
-    await expect(
-      page.locator("article header").getByText("First published 1851", {
-        exact: true,
-      }),
-    ).toBeVisible();
-    await expect(page.getByText("Published", { exact: true })).toHaveCount(0);
-    const jsonLd = JSON.parse(
-      (await page.locator('script[type="application/ld+json"]').textContent()) ??
-        "",
-    );
-    expect(jsonLd.datePublished).toBe("1851");
-    for (const edition of jsonLd.workExample ?? []) {
-      expect(edition).not.toHaveProperty("datePublished");
-    }
-    await expect(
-      page.getByRole("heading", { name: "About the book" }),
-    ).toHaveCount(0);
-    await expect(
-      page.getByRole("heading", { name: "Book details" }),
-    ).toHaveCount(0);
-    await expect(
-      page.getByText(
-        /description is not available|publication details are not available/i,
-      ),
-    ).toHaveCount(0);
-    await expect(page.getByText(/rating|publisher:/i)).toHaveCount(0);
   });
 
   test("catalog and category navigation have keyboard focus at responsive widths", async ({

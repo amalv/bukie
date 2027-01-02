@@ -18,7 +18,14 @@ import { applyPrintReview } from "./reviewed-print";
 
 const records = legacyBooksToImportRecords(
   baseCatalog.filter((book) =>
-    ["Dune", "The Hobbit", "Foundation"].includes(book.title),
+    [
+      "Dune",
+      "The Hobbit",
+      "Foundation",
+      "Moby-Dick",
+      "Born a Crime",
+      "Faithful Place",
+    ].includes(book.title),
   ),
 );
 const temporary: string[] = [];
@@ -27,15 +34,16 @@ afterEach(() => {
     rmSync(path, { recursive: true, force: true });
 });
 
-function setup(previous: boolean) {
+function setup(previous: boolean | "pair") {
   const dir = mkdtempSync(join(tmpdir(), "bukie-pilot-"));
   temporary.push(dir);
   const sqlitePath = join(dir, "catalog-test.sqlite");
   const input = { rawTarget: `sqlite:${sqlitePath}`, confirmDisposable: true };
   const graph = buildCatalogImportGraph(records, {
-    throughDiagnosticFive: true,
+    throughDiagnosticFive: previous !== "pair",
+    throughTwoBookPilot: previous === "pair",
   });
-  if (previous) applyPrintReview(graph, hobbit);
+  if (previous === true) applyPrintReview(graph, hobbit);
   const before = rebuildCatalogSqlite({ sqlitePath, graph }).hash;
   return { sqlitePath, input, before };
 }
@@ -43,10 +51,19 @@ function setup(previous: boolean) {
 it.each([
   false,
   true,
-])("rehearses the same import from either baseline (Hobbit %s)", async (previous) => {
+  "pair" as const,
+])("rehearses the same import from prior states (Hobbit %s)", async (previous) => {
   const { sqlitePath, input, before } = setup(previous);
   const { raw } = openCatalogSqlite(sqlitePath);
   try {
+    if (previous === "pair") {
+      raw.exec(`create trigger unchanged_work before update on works
+        when old.preferred_title in ('Dune','The Hobbit')
+        begin select raise(abort,'unexpected work update'); end;
+        create trigger unchanged_edition before update on editions
+        when old.pages is not null
+        begin select raise(abort,'unexpected edition update'); end;`);
+    }
     await expect(persistPilot(input)).resolves.toBe("would-update");
     expect(catalogSqliteSnapshot(raw).hash).toBe(before);
     await expect(persistPilot({ ...input, apply: true })).resolves.toBe(
@@ -77,6 +94,7 @@ it("rolls back interrupted writes and refuses changed records or permissions", a
     expect(catalogSqliteSnapshot(raw).hash).toBe(before);
     raw.exec("drop trigger stop");
     for (const statement of [
+      "update works set first_publication_date='1995', first_publication_sort_date='1995-01-01' where preferred_title='Moby-Dick'",
       "update works set description='Correction' where preferred_title='Dune'",
       "update metadata_sources set approval_state='suspended' where key='bukie_curated'",
       "update field_observations set state='withdrawn' where field_key='edition.publication_date'",

@@ -155,6 +155,32 @@ describe.skipIf(!isolatedUrl)("Postgres normalized catalog rebuild", () => {
       expect(detail?.description).toContain("Paul Atreides");
       expect(hobbit?.description).toContain("They need a burglar.");
       expect(combined).toMatchObject({ total: 1, items: [{ id: detail?.id }] });
+      for (const [title, year, isbn, publication] of [
+        ["Moby-Dick", "1851", "9780142437247", "2002-12-31"],
+        ["Faithful Place", "2010", "9780143119494", "2011-06-28"],
+        ["Born a Crime", "2016", "9780399588198", "2019-02-12"],
+      ]) {
+        const page = await repository.pageWorkSummaries({
+          query: {
+            q: title,
+            sort: "publication",
+            period: year === "1851" ? "2000-2009" : "2010-2019",
+          },
+          limit: 10,
+        });
+        expect(page.total).toBe(1);
+        const item = await repository.getWorkDetail(page.items[0].id);
+        expect(item).toMatchObject({
+          title,
+          firstPublication: { date: year },
+          cover: { identityScope: "work" },
+          preferredEdition: {
+            identifiers: [{ value: isbn }],
+            publication: { date: publication },
+          },
+        });
+        expect(item?.preferredEdition?.cover).toBeUndefined();
+      }
       const confirmed = await repository.listWorkSummaries({
         q: "Neuromancer",
         period: "1950-1999",

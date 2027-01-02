@@ -19,7 +19,7 @@ describe("normalized catalog importer", () => {
     expect(catalogGraphCounts(graph)).toMatchObject({
       works: 500,
       editions: 500,
-      sourceRecords: 1018,
+      sourceRecords: 1024,
       editionCovers: 500,
       coverAssets: 505,
     });
@@ -128,7 +128,7 @@ describe("normalized catalog importer", () => {
       descriptionHeads.filter(
         (head) => resolutionById.get(head.resolutionId)?.state === "missing",
       ),
-    ).toHaveLength(399);
+    ).toHaveLength(396);
     expect(
       graph.fieldResolutionHeads.some((row) =>
         String(row.fieldKey).startsWith("legacy."),

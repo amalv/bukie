@@ -59,14 +59,18 @@ function versions() {
   });
   const previous = structuredClone(base);
   applyPrintReview(previous, hobbit);
+  const pair = buildCatalogImportGraph(records, { throughTwoBookPilot: true });
   const desired = buildCatalogImportGraph(records);
-  if (desired.works.length !== 2 || desired.publishers.length !== 2)
+  if (
+    desired.works.length !== pilotSelections.length ||
+    desired.publishers.length !== pilotSelections.length
+  )
     throw new Error("Incomplete pilot manifest");
-  return { base, previous, desired };
+  return { base, previous, pair, desired };
 }
 
 async function promote(query: Query, pg: boolean, apply: boolean) {
-  const { base, previous, desired } = versions();
+  const { base, previous, pair, desired } = versions();
   // Compare whole rows, including permissions, evidence and prior resolution
   // links. Refuse mixed revisions even if the visible text looks correct.
   async function snapshot() {
@@ -109,13 +113,13 @@ async function promote(query: Query, pg: boolean, apply: boolean) {
   }
   const current = await snapshot();
   if (!mismatch(current, desired)) return "current";
-  const before = current.works.some(
-    (row) => row.id === hobbit.workId && row.firstPublicationDate !== null,
-  )
-    ? previous
-    : base;
-  const drift = mismatch(current, before);
-  if (drift) throw new Error(`Unexpected pilot baseline in ${drift}`);
+  const before = [pair, previous, base].find(
+    (version) => !mismatch(current, version),
+  );
+  if (!before)
+    throw new Error(
+      "Unexpected pilot baseline. Verify existing evidence before retrying.",
+    );
   if (!apply) return "would-update";
 
   async function insert(table: Table, row: Row) {
@@ -134,6 +138,10 @@ async function promote(query: Query, pg: boolean, apply: boolean) {
     fields: string[],
     where: string[],
   ) {
+    const prior = current[table].find((candidate) =>
+      where.every((key) => candidate[key] === row[key]),
+    );
+    if (prior && fields.every((key) => prior[key] === row[key])) return;
     const bind = (key: string) => `${column(key)}=?`;
     await query(
       `update ${column(table)} set ${fields.map(bind).join(",")} where ${where.map(bind).join(" and ")}`,

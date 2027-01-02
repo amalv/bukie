@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import baseCatalog from "../../../../artifacts/catalog";
+import { spotlightIds } from "../../../features/discovery/spotlightPicks";
 import {
   buildCatalogImportGraph,
   legacyBooksToImportRecords,
@@ -10,7 +11,6 @@ import {
   migrateCatalogSqlite,
   openCatalogSqlite,
 } from "../sqlite-rebuild";
-import { dune } from "./dune";
 import { hobbit, hobbitDraft } from "./hobbit";
 import { decideIntroduction } from "./introduction";
 import { applyPrintReview } from "./reviewed-print";
@@ -29,16 +29,16 @@ it("keeps the original year independent of the selected paperback", async () => 
   );
   const unrelated = (catalog: typeof graph) => ({
     works: catalog.works.filter(
-      (row) => row.id !== workId && row.id !== dune.workId,
+      (row) => !spotlightIds.includes(String(row.id)),
     ),
     editions: catalog.editions.filter(
-      (row) => row.workId !== workId && row.workId !== dune.workId,
+      (row) => !spotlightIds.includes(String(row.workId)),
     ),
     covers: catalog.coverAssets,
     authors: catalog.workAuthors,
     categories: catalog.workCategories,
   });
-  expect(unrelated(graph).works).toHaveLength(498);
+  expect(unrelated(graph).works).toHaveLength(495);
   expect(unrelated(graph)).toEqual(unrelated(before));
   const work = graph.works.find((row) => row.id === workId);
   expect(work?.firstPublicationDate).toBe("1937");
